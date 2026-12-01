@@ -1,0 +1,54 @@
+/**
+ * サイトの設定は、このファイルだけを編集します。
+ *
+ * - name / tagline / description / author … サイト名と紹介文
+ * - siteOrigin / base … 公開先の URL。GitHub Pages のアドレスが変わったときだけ触ります
+ * - affiliate … 広告・アフィリエイト。enabled が false のあいだは、ページに何も出ません
+ */
+
+export const siteConfig = {
+  /** 仮のサイト名です。好きな名前に書き換えてください。 */
+  name: 'やすらぎ文庫',
+  /** トップページの小さな見出しです。 */
+  tagline: '夜に読む、小さな文庫',
+  /** トップページの紹介文と、検索結果の説明文に使います。 */
+  description: '眠れない夜に、肩の力を抜いて読める短編と連載を集めた文庫です。',
+  /**
+   * 著者名（ペンネームで大丈夫です）。
+   * プライバシーポリシーの運営者名にも、この文字列が出ます。
+   */
+  author: 'やすらぎ文庫',
+  lang: 'ja',
+  locale: 'ja_JP',
+  /** プロトコルからドメインまで。末尾のスラッシュは付けません。 */
+  siteOrigin: 'https://akitomo693-boop.github.io',
+  /** リポジトリ名。先頭のスラッシュは必要です。末尾には付けません。 */
+  base: '/relax-stories',
+} as const;
+
+export interface AffiliateItem {
+  /** 枠の見出し */
+  title: string;
+  /** ひとことの紹介 */
+  text: string;
+  /** リンク先。https:// から書きます。 */
+  url: string;
+  /** リンクの文言。省略すると「詳しく見る」になります。 */
+  linkLabel?: string;
+}
+
+export const affiliate = {
+  /**
+   * true にすると、トップページと作品ページの末尾に案内枠が出ます。
+   * リンクを書くまでは false のままにしてください。
+   */
+  enabled: false,
+  items: [
+    // {
+    //   title: 'おすすめの枕',
+    //   text: '紹介したい理由を、ひとことで書きます。',
+    //   url: 'https://example.com/item',
+    //   linkLabel: '見てみる',
+    // },
+  ] as AffiliateItem[],
+};

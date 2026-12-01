@@ -1,0 +1,26 @@
+---
+import StoryList from '../../components/StoryList.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags, getPublishedStories } from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const stories = await getPublishedStories();
+  return collectTags(stories).map(({ tag }) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+if (!tag) throw new Error('タグがありません');
+
+const stories = (await getPublishedStories()).filter((story) => story.data.tags.includes(tag));
+const description = `「${tag}」のタグが付いた、${siteConfig.name}の作品です。`;
+---
+
+<BaseLayout title={`「${tag}」の作品`} description={description}>
+  <p class="eyebrow">タグ</p>
+  <h1 class="page-title">{tag}</h1>
+  <p class="page-intro">このタグが付いた作品です。</p>
+  <TagFilter active={tag} />
+  <StoryList stories={stories} />
+</BaseLayout>

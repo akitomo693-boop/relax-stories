@@ -1,0 +1,54 @@
+---
+import { formatDate, formatIsoDate } from '../lib/dates';
+import { seriesPath, storyPath, tagPath } from '../lib/paths';
+import { readingMinutes } from '../lib/reading-time';
+import type { Story } from '../lib/stories';
+
+interface Props {
+  stories: Story[];
+}
+
+const { stories } = Astro.props;
+---
+
+{
+  stories.length === 0 ? (
+    <p class="empty">まだ作品がありません。</p>
+  ) : (
+    <ul class="story-list">
+      {stories.map((story) => {
+        const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
+        return (
+          <li>
+            <article class="story-card">
+              <p class="meta">
+                <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+                <span>読了の目安 {minutes}分</span>
+                {story.data.draft && <span>下書き</span>}
+              </p>
+              <h2>
+                <a href={storyPath(story.id)}>{story.data.title}</a>
+              </h2>
+              {story.data.series && story.data.episode && (
+                <p class="series-label">
+                  <a href={seriesPath(story.data.series)}>{story.data.series}</a>
+                  <span> 第{story.data.episode}話</span>
+                </p>
+              )}
+              <p class="summary">{story.data.description}</p>
+              {story.data.tags.length > 0 && (
+                <ul class="tags">
+                  {story.data.tags.map((tag) => (
+                    <li>
+                      <a href={tagPath(tag)}>{tag}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+
+const description = 'お探しのページは見つかりませんでした。';
+---
+
+<BaseLayout title="ページが見つかりません" description={description} noindex>
+  <h1 class="page-title">ページが見つかりません</h1>
+  <div class="prose">
+    <p>アドレスが変わったか、まだ公開されていない作品の可能性があります。</p>
+    <p>
+      <a href={withBase('/')}>トップページ</a>か、<a href={withBase('/stories/')}>作品一覧</a>から探してみてください。
+    </p>
+  </div>
+</BaseLayout>

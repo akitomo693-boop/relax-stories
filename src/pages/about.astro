@@ -1,0 +1,25 @@
+---
+import { siteConfig } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+
+const description = `${siteConfig.name}について。眠れない夜に読む、短い物語を置いています。`;
+---
+
+<BaseLayout title="この文庫について" description={description}>
+  <h1 class="page-title">この文庫について</h1>
+  <div class="prose">
+    <p>
+      {siteConfig.name}は、眠れない夜や、一日の終わりに読むための短い物語を置いておく場所です。
+    </p>
+    <p>
+      {siteConfig.description}
+    </p>
+    <p>
+      作品は、このサイトの運営者（{siteConfig.author}）が書いています。タイトルに「見本」と付いている作品は、サイトの使い方を示すためのサンプルです。ご自分の作品を載せたら、見本は削除してかまいません。
+    </p>
+    <p>
+      掲載中の作品は、<a href={withBase('/stories/')}>作品一覧</a>から読めます。連載は、話数の順にまとめたページから続けて読めます。
+    </p>
+  </div>
+</BaseLayout>

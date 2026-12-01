@@ -1,0 +1,19 @@
+/** GitHub Pages の /relax-stories/ を付けたサイト内パスを返します。 */
+export function withBase(path: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  if (path === '/' || path === '') return `${base}/`;
+  const prefixed = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${prefixed}`;
+}
+
+export function storyPath(id: string): string {
+  return withBase(`/stories/${id}/`);
+}
+
+export function tagPath(tag: string): string {
+  return withBase(`/tags/${encodeURIComponent(tag)}/`);
+}
+
+export function seriesPath(series: string): string {
+  return withBase(`/series/${encodeURIComponent(series)}/`);
+}

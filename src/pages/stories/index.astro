@@ -1,0 +1,39 @@
+---
+import StoryList from '../../components/StoryList.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { seriesPath } from '../../lib/paths';
+import { getPublishedStories, groupSeries } from '../../lib/stories';
+
+const stories = await getPublishedStories();
+const series = groupSeries(stories);
+const description = `${siteConfig.name}に掲載している短編と連載の一覧です。`;
+---
+
+<BaseLayout title="作品一覧" description={description}>
+  <h1 class="page-title">作品一覧</h1>
+  <p class="page-intro">タグを選ぶと、その言葉が付いた作品だけを表示します。</p>
+  <TagFilter />
+  {
+    series.length > 0 && (
+      <section class="catalog-block" aria-labelledby="series-heading">
+        <h2 id="series-heading">連載</h2>
+        <ul class="series-index">
+          {series.map((group) => (
+            <li>
+              <a href={seriesPath(group.name)}>
+                {group.name}
+                <span>全{group.episodes.length}話</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <section class="catalog-block" aria-labelledby="all-stories-heading">
+    <h2 id="all-stories-heading">すべての作品</h2>
+    <StoryList stories={stories} />
+  </section>
+</BaseLayout>

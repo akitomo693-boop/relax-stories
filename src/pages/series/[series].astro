@@ -1,0 +1,44 @@
+---
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, formatIsoDate } from '../../lib/dates';
+import { storyPath } from '../../lib/paths';
+import { getPublishedStories, groupSeries } from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const groups = groupSeries(await getPublishedStories());
+  return groups.map((group) => ({ params: { series: group.name } }));
+}
+
+const { series } = Astro.params;
+if (!series) throw new Error('シリーズ名がありません');
+
+const group = groupSeries(await getPublishedStories()).find((item) => item.name === series);
+if (!group) throw new Error(`シリーズが見つかりません: ${series}`);
+
+const description = `「${group.name}」の各話を、話数の順にまとめています。`;
+---
+
+<BaseLayout title={group.name} description={description}>
+  <p class="eyebrow">連載</p>
+  <h1 class="page-title">{group.name}</h1>
+  <p class="page-intro">
+    全{group.episodes.length}話です。上から順に読むと、話がつながります。{siteConfig.name}の連載です。
+  </p>
+  <ol class="episode-list">
+    {
+      group.episodes.map((episode) => (
+        <li>
+          <a href={storyPath(episode.id)}>
+            <span class="ep-num">第{episode.data.episode}話</span>
+            <h2 class="ep-title">{episode.data.title}</h2>
+            <span class="ep-desc">{episode.data.description}</span>
+            <span class="meta">
+              <time datetime={formatIsoDate(episode.data.date)}>{formatDate(episode.data.date)}</time>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>

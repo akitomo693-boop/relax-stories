@@ -1,0 +1,33 @@
+---
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  fullTitle?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  noindex?: boolean;
+}
+
+const props = Astro.props;
+---
+
+<html lang="ja">
+  <head>
+    <BaseHead {...props} />
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へスキップ</a>
+    <Header />
+    <main id="main">
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>

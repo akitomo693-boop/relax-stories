@@ -1,0 +1,27 @@
+---
+import AffiliateBox from '../components/AffiliateBox.astro';
+import StoryList from '../components/StoryList.astro';
+import { siteConfig } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+import { getPublishedStories } from '../lib/stories';
+
+const stories = (await getPublishedStories()).slice(0, 6);
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} fullTitle>
+  <section class="hero">
+    <p class="eyebrow">{siteConfig.tagline}</p>
+    <h1>{siteConfig.name}</h1>
+    <p class="lead">{siteConfig.description}</p>
+    <p class="note">新しい作品から順に並んでいます。</p>
+  </section>
+  <section aria-labelledby="latest-heading">
+    <div class="section-head">
+      <h2 id="latest-heading">あたらしい作品</h2>
+      <a href={withBase('/stories/')}>すべて見る</a>
+    </div>
+    <StoryList stories={stories} />
+  </section>
+  <AffiliateBox />
+</BaseLayout>
