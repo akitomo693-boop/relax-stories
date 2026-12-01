@@ -868,6 +868,27 @@ main {
   color: var(--ink-soft);
 }
 
+.comments {
+  margin-top: 2.6rem;
+  padding-top: 0.4rem;
+}
+
+.comments h2 {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-story);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.comments #graphcomment {
+  min-height: 286px;
+}
+
+.comments-pending {
+  margin: 1.6rem 0 0;
+  color: var(--ink-soft);
+}
+
 .site-footer {
   border-top: 1px solid var(--line);
   padding: 1.1rem 0 2rem;
@@ -900,7 +921,8 @@ main {
   .back-link,
   .genre-sidebar,
   .genre-mobile,
-  .search {
+  .search,
+  .comments {
     display: none;
   }
 }

@@ -1,0 +1,24 @@
+---
+import Comments from '../components/Comments.astro';
+import { siteConfig } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const description = `${siteConfig.name}の掲示板です。作品の感想や、ひとことを残せます。`;
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteOrigin).href;
+---
+
+<BaseLayout title="掲示板" description={description}>
+  <h1 class="page-title">掲示板</h1>
+  <div class="prose">
+    <p>
+      作品への感想や、読んでみた気持ちを、ここに残せます。ニックネームだけで書けます。アカウントは要りません。
+    </p>
+  </div>
+  <Comments
+    threadId="board"
+    pageTitle={`${siteConfig.name} 掲示板`}
+    pageUrl={pageUrl}
+    heading="みんなの書き込み"
+    unavailableNote="掲示板は、準備ができてから開きます。"
+  />
+</BaseLayout>

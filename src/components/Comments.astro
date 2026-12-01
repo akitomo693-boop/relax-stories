@@ -1,0 +1,50 @@
+---
+import { comments } from '../config';
+
+interface Props {
+  threadId: string;
+  pageTitle: string;
+  pageUrl: string;
+  heading: string;
+  /** 未設定のときだけ出す一文。作品ページでは渡しません。 */
+  unavailableNote?: string;
+}
+
+const { threadId, pageTitle, pageUrl, heading, unavailableNote } = Astro.props;
+const siteId = comments.siteId.trim();
+const active = comments.enabled && siteId.length > 0;
+---
+
+{
+  active ? (
+    <section class="comments" aria-label={heading}>
+      <h2>{heading}</h2>
+      <div id="graphcomment"></div>
+      <script is:inline define:vars={{ siteId, threadId, pageUrl, pageTitle }}>
+        var __semio__params = {
+          graphcommentId: siteId,
+          behaviour: {
+            uid: threadId,
+            url: pageUrl,
+          },
+          statistics: {
+            pageTitle: pageTitle,
+          },
+        };
+        function __semio__onload() {
+          __semio__gc_graphlogin(__semio__params);
+        }
+        (function () {
+          var gc = document.createElement('script');
+          gc.async = true;
+          gc.defer = true;
+          gc.onload = __semio__onload;
+          gc.src = 'https://integration.graphcomment.com/gc_graphlogin.js?' + Date.now();
+          (document.head || document.body).appendChild(gc);
+        })();
+      </script>
+    </section>
+  ) : (
+    unavailableNote && <p class="comments-pending">{unavailableNote}</p>
+  )
+}

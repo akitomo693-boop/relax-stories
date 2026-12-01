@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import Comments from '../../components/Comments.astro';
+import { siteConfig } from '../../config';
 import { formatDate, formatIsoDate } from '../../lib/dates';
 import { genrePath, seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
 import { readingMinutes } from '../../lib/reading-time';
@@ -23,6 +25,7 @@ const { Content } = await render(story);
 const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
 const neighbors = seriesNeighbors(story, stories);
 const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined;
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteOrigin).href;
 ---
 
 <BaseLayout
@@ -104,5 +107,11 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
       }
       <a class="back-link" href={withBase('/stories/')}>作品一覧へ戻る</a>
     </footer>
+    <Comments
+      threadId={`story-${story.id}`}
+      pageTitle={story.data.title}
+      pageUrl={pageUrl}
+      heading="感想"
+    />
   </article>
 </BaseLayout>

@@ -52,3 +52,17 @@ export const affiliate = {
     // },
   ] as AffiliateItem[],
 };
+
+/**
+ * コメントと掲示板です。GraphComment を埋め込んでいます。
+ * enabled が false、または siteId が空のあいだは、外部サービスを読み込まず、欄も出しません。
+ * 登録の手順は README の「コメントと掲示板」に書いてあります。
+ */
+export const comments = {
+  enabled: false,
+  /**
+   * GraphComment のサイト ID（shortname）。
+   * 管理画面の Setup に表示されます。例: yasuragi-bunko
+   */
+  siteId: '',
+};
