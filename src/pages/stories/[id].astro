@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import AffiliateBox from '../../components/AffiliateBox.astro';
+import RatingSlot from '../../components/RatingSlot.astro';
 import StoryDiscussion from '../../components/StoryDiscussion.astro';
 import { formatDate, formatIsoDate } from '../../lib/dates';
 import { genrePath, seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
@@ -59,6 +60,7 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
         <span>読了の目安 {minutes}分</span>
       </p>
       <p class="dek">{story.data.description}</p>
+      <RatingSlot type="story" id={story.id} />
     </header>
     <div class="story-body">
       <Content />

@@ -982,6 +982,45 @@ main {
   min-height: 65px;
 }
 
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.rating button,
+.sort-bar button {
+  min-height: 36px;
+  padding: 0.15rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rating button[aria-pressed='true'],
+.sort-bar button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.rating-status {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
 @media (prefers-color-scheme: dark) {
   .talk-submit {
     color: #17211c;

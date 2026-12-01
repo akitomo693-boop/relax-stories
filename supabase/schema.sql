@@ -44,10 +44,33 @@ create table if not exists public.post_log (
   created_at timestamptz not null default now()
 );
 
+-- グッドは 1、バッドは -1。visitor_hash と ip_hash は、ブラウザの識別子と接続元を
+-- そのまま保存しないためのハッシュです。同じ対象に、同じ人からは1票です。
+create table if not exists public.votes (
+  id bigint generated always as identity primary key,
+  target_type text not null check (target_type in ('story', 'thread', 'reply', 'story_comment')),
+  target_id text not null check (char_length(target_id) between 1 and 80),
+  visitor_hash text not null,
+  ip_hash text not null,
+  value smallint not null check (value in (1, -1)),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (target_type, target_id, visitor_hash)
+);
+
+create table if not exists public.vote_log (
+  id bigint generated always as identity primary key,
+  ip_hash text not null,
+  created_at timestamptz not null default now()
+);
+
 create index if not exists threads_last_active_idx on public.threads (last_active_at desc);
 create index if not exists replies_thread_idx on public.replies (thread_id, created_at);
 create index if not exists story_comments_story_idx on public.story_comments (story_id, created_at);
 create index if not exists post_log_ip_idx on public.post_log (ip_hash, created_at desc);
+create index if not exists votes_target_idx on public.votes (target_type, target_id);
+create index if not exists votes_ip_idx on public.votes (target_type, target_id, ip_hash);
+create index if not exists vote_log_ip_idx on public.vote_log (ip_hash, created_at desc);
 
 -- 読者に見せてよい列だけを出すビューです。ip_hash は含めません。
 create or replace view public.threads_public
@@ -59,24 +82,52 @@ select
   t.body,
   t.created_at,
   t.last_active_at,
-  (select count(*)::int from public.replies r where r.thread_id = t.id) as reply_count
+  (select count(*)::int from public.replies r where r.thread_id = t.id) as reply_count,
+  (select count(*)::int from public.votes v where v.target_type = 'thread' and v.target_id = t.id::text and v.value = 1) as good_count,
+  (select count(*)::int from public.votes v where v.target_type = 'thread' and v.target_id = t.id::text and v.value = -1) as bad_count
 from public.threads t;
 
 create or replace view public.replies_public
 with (security_invoker = false) as
-select id, thread_id, nickname, body, created_at
-from public.replies;
+select
+  r.id,
+  r.thread_id,
+  r.nickname,
+  r.body,
+  r.created_at,
+  (select count(*)::int from public.votes v where v.target_type = 'reply' and v.target_id = r.id::text and v.value = 1) as good_count,
+  (select count(*)::int from public.votes v where v.target_type = 'reply' and v.target_id = r.id::text and v.value = -1) as bad_count
+from public.replies r;
 
 create or replace view public.story_comments_public
 with (security_invoker = false) as
-select id, story_id, nickname, body, created_at
-from public.story_comments;
+select
+  c.id,
+  c.story_id,
+  c.nickname,
+  c.body,
+  c.created_at,
+  (select count(*)::int from public.votes v where v.target_type = 'story_comment' and v.target_id = c.id::text and v.value = 1) as good_count,
+  (select count(*)::int from public.votes v where v.target_type = 'story_comment' and v.target_id = c.id::text and v.value = -1) as bad_count
+from public.story_comments c;
+
+create or replace view public.vote_counts_public
+with (security_invoker = false) as
+select
+  target_type,
+  target_id,
+  count(*) filter (where value = 1)::int as good_count,
+  count(*) filter (where value = -1)::int as bad_count
+from public.votes
+group by target_type, target_id;
 
 alter table public.ng_words enable row level security;
 alter table public.threads enable row level security;
 alter table public.replies enable row level security;
 alter table public.story_comments enable row level security;
 alter table public.post_log enable row level security;
+alter table public.votes enable row level security;
+alter table public.vote_log enable row level security;
 
 -- ポリシーを付けないので、匿名の利用者は元の表を直接読めません。
 -- 書き込みは Edge Function（service_role）だけが行います。
@@ -85,10 +136,13 @@ revoke all on table public.threads from anon, authenticated;
 revoke all on table public.replies from anon, authenticated;
 revoke all on table public.story_comments from anon, authenticated;
 revoke all on table public.post_log from anon, authenticated;
+revoke all on table public.votes from anon, authenticated;
+revoke all on table public.vote_log from anon, authenticated;
 
 grant select on public.threads_public to anon, authenticated;
 grant select on public.replies_public to anon, authenticated;
 grant select on public.story_comments_public to anon, authenticated;
+grant select on public.vote_counts_public to anon, authenticated;
 
 -- よくある宣伝の語です。Table Editor の ng_words で増減できます。
 insert into public.ng_words (word) values

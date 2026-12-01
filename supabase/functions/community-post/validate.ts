@@ -6,7 +6,21 @@ export const LIMITS = {
   maxUrls: 2,
   minIntervalMs: 20_000,
   maxPerDay: 40,
+  voteBurstMs: 10_000,
+  voteBurstMax: 8,
+  voteWindowMs: 600_000,
+  voteWindowMax: 40,
 } as const;
+
+export const VOTE_TYPES = ['story', 'thread', 'reply', 'story_comment'] as const;
+export type VoteType = (typeof VOTE_TYPES)[number];
+
+export interface CleanVote {
+  targetType: VoteType;
+  targetId: string;
+  visitorId: string;
+  value: 1 | -1 | 0;
+}
 
 const STORY_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -79,4 +93,28 @@ export function parsePost(input: unknown): { ok: true; value: CleanPost } | { ok
   const storyId = typeof data.storyId === 'string' ? data.storyId : '';
   if (!STORY_ID.test(storyId)) return { ok: false, error: '作品が見つかりません。' };
   return { ok: true, value: { kind, nickname, body, storyId } };
+}
+
+export function parseVote(input: unknown): { ok: true; value: CleanVote } | { ok: false; error: string } {
+  if (!input || typeof input !== 'object') {
+    return { ok: false, error: '送信内容を確認してください。' };
+  }
+  const data = input as Record<string, unknown>;
+  const targetType = data.targetType;
+  if (targetType !== 'story' && targetType !== 'thread' && targetType !== 'reply' && targetType !== 'story_comment') {
+    return { ok: false, error: '投票先を確認してください。' };
+  }
+  const targetId = typeof data.targetId === 'string' ? data.targetId : '';
+  const visitorId = typeof data.visitorId === 'string' ? data.visitorId : '';
+  const numeric = typeof data.value === 'number' ? data.value : Number(data.value);
+  if (numeric !== 1 && numeric !== -1 && numeric !== 0) {
+    return { ok: false, error: '投票の内容を確認してください。' };
+  }
+  if (!UUID.test(visitorId)) return { ok: false, error: '投票の識別子を確認してください。' };
+  if (targetType === 'story') {
+    if (!STORY_ID.test(targetId)) return { ok: false, error: '作品が見つかりません。' };
+  } else if (!UUID.test(targetId)) {
+    return { ok: false, error: '投票先が見つかりません。' };
+  }
+  return { ok: true, value: { targetType, targetId, visitorId, value: numeric } };
 }
