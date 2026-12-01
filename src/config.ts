@@ -54,15 +54,17 @@ export const affiliate = {
 };
 
 /**
- * コメントと掲示板です。GraphComment を埋め込んでいます。
- * enabled が false、または siteId が空のあいだは、外部サービスを読み込まず、欄も出しません。
- * 登録の手順は README の「コメントと掲示板」に書いてあります。
+ * 感想欄と掲示板です。Supabase と Cloudflare Turnstile を使います。
+ * enabled が false、またはキーが空のあいだは、外部サービスを読み込みません。
+ * service_role キー（秘密）は、ここに書かず Supabase の中だけに置きます。
+ * 手順は README の「コメントと掲示板」です。
  */
-export const comments = {
+export const community = {
   enabled: false,
-  /**
-   * GraphComment のサイト ID（shortname）。
-   * 管理画面の Setup に表示されます。例: yasuragi-bunko
-   */
-  siteId: '',
+  /** Project URL。https://xxxx.supabase.co */
+  supabaseUrl: '',
+  /** anon public キー。service_role は書かないでください。 */
+  supabaseAnonKey: '',
+  /** Cloudflare Turnstile のサイトキー（公開してよいほう）。 */
+  turnstileSiteKey: '',
 };

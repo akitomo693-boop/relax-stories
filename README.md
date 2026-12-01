@@ -25,7 +25,7 @@ https://akitomo693-boop.github.io/relax-stories/
 - トップページ … サイトの紹介と、新しい作品。左にジャンルがあります
 - 作品一覧 … タグを選んで絞り込めます
 - 画面右上の検索 … タイトル、紹介文、タグ、本文から作品を探せます
-- 掲示板と、作品ページ末尾の感想 … ニックネームだけで書き込めます。入れるまでは表示されません
+- 掲示板 … タイトルを付けてスレッドを立て、返信できます。作品ページの末尾には、その作品だけの感想欄があります。設定するまでは出ません
 - 作品ページ … 本文。連載には前の話・次の話へのリンクが付きます。本文を広く読むため、ジャンル欄は出しません
 - 連載ページ … 同じシリーズを、第1話から順に並べます
 - 文庫について
@@ -133,49 +133,88 @@ genre: 幻想
 
 ## コメントと掲示板
 
-作品ページのいちばん下に「感想」、ヘッダーに「掲示板」があります。どちらも [GraphComment](https://graphcomment.com/) という無料のサービスです。このサイト自身は GitHub Pages のままです。コメント用のサーバーを自分で立てる必要はありません。
+作品ページのいちばん下は、その作品だけの感想です。ヘッダーの「掲示板」は、タイトルを付けてスレッドを立て、その中に返信する場所です。画面の言葉は日本語です。読む人はアカウントを作らず、ニックネームだけで書けます。
 
-入れた直後は、コメント欄は出ません。`src/config.ts` の `comments.enabled` が `false` で、`siteId` も空だからです。ID を入れて `enabled` を `true` にするまで、外部のプログラムは読み込まれません。
+文章の保存には [Supabase](https://supabase.com/) の無料プラン、ロボット対策には [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) を使います。物語のサイト自体は、今までどおり GitHub Pages のままです。
 
-GraphComment の画面は日本語に対応していません。ボタンは英語（またはブラウザの言語がリストにあればその言語）です。書き込む文章は日本語で問題ありません。
+入れた直後は、感想も掲示板も出ません。`src/config.ts` の `community.enabled` が `false` で、キーも空だからです。3つとも入れて `enabled` を `true` にするまで、外部のプログラムは読み込まれません。
+
+秘密の鍵は、サイトのファイルに書きません。Supabase の **service_role** と、Turnstile の **シークレットキー** は、Supabase の中だけに置きます。`src/config.ts` に書くのは、公開してよい URL と anon キーと、Turnstile のサイトキーです。
 
 ### 無料で使える範囲
 
-2026年12月時点の GraphComment 公式の説明です。料金は変わることがあるので、登録前に [料金ページ](https://www.graphcomment.com/en/products/graphcomment/pricing) も見てください。
+2026年12月時点の公式の説明です。変わることがあるので、登録前に各サイトの料金ページも見てください。
 
-- Basic プランは無料です。クレジットカードは要りません
-- 月あたりおよそ 100 万回の読み込みまでです。個人の小さな文庫なら、まず届きません
-- 無料プランに広告はありません。読者の閲覧を広告用に追跡しない、と説明されています
-- これを超えると有料プランです。Starter は年払いだと月あたり 25 ドル前後から、と料金ページにあります
+Supabase の Free プラン:
 
-### 登録して ID を貼る
+- 料金は 0 円。プロジェクトは 2 つまで
+- データベース 500 MB、外への通信 5 GB、Edge Functions は月 50 万回まで
+- 広告はありません
+- 1週間ほど誰もデータベースを使わないと、プロジェクトが一時停止します。停止の前にメールが来ます。ダッシュボードで **Resume project** を押すと戻ります。停止したままにできるのは、止まってから1年です
 
-1. [graphcomment.com](https://graphcomment.com/) を開き、無料アカウントを作ります。メールアドレスで登録できます
-2. サイト（website）を新しく作ります。サイト名は「やすらぎ文庫」など、好きな名前で大丈夫です
-3. 管理画面の **Setup** を開きます。そこに **shortname**（サイト ID）があります。英数字の短い名前です。これをコピーします
-4. このリポジトリの `src/config.ts` を開きます
-5. 下のほうの `comments` を、次のように書き換えます。`siteId` はコピーした shortname です
+Cloudflare Turnstile:
+
+- 料金は 0 円で、回数の上限はありません
+- ウィジェットは 20 個まで。このサイトでは 1 個で足ります
+- 無料の確認画面には、Cloudflare の小さな表示が付きます
+
+### 1. Supabase を作る
+
+1. [supabase.com](https://supabase.com/) で無料アカウントを作ります。GitHub のアカウントで入れます
+2. **New project** を押します。名前は `yasuragi` などで大丈夫です
+3. 地域は **Northeast Asia (Tokyo)** を選びます。データベースのパスワードは、あとで管理画面に入るときに使うので、自分のメモに残します。このパスワードは `src/config.ts` には書きません
+4. プロジェクトができたあと、左の **SQL Editor** → **New query** を開きます
+5. このリポジトリの `supabase/schema.sql` を開き、中身をすべてコピーして貼り付け、**Run** を押します。Success と出れば成功です
+
+### 2. Turnstile を作る
+
+1. [Cloudflare のダッシュボード](https://dash.cloudflare.com/) で無料アカウントを作ります
+2. **Turnstile** → **Add widget** を開きます
+3. ホスト名に `akitomo693-boop.github.io` を入れます。手元で試すときは `localhost` も追加します
+4. ウィジェットの種類は **Managed** のままで大丈夫です
+5. **サイトキー**（Site key）と **シークレットキー**（Secret key）が表示されます。サイトキーはあとで `src/config.ts` に書きます。シークレットキーは次の手順で Supabase にだけ入れます
+
+### 3. 投稿を受け取る関数を置く
+
+1. Supabase の左メニュー **Edge Functions** を開きます
+2. **Deploy a new function** で、関数の名前を `community-post` にします。この名前でないと動きません
+3. `supabase/functions/community-post/validate.ts` と `index.ts` の2ファイルを、同じ名前で置きます。画面からファイルを足せるときは、リポジトリの中身をそのままコピーします。1ファイルしか置けないときは、[Supabase CLI](https://supabase.com/docs/guides/functions) で `supabase functions deploy community-post` を使います
+4. **Secrets**（または Edge Functions の Secrets）に、次の2つを追加します
+   - `TURNSTILE_SECRET_KEY` … Turnstile のシークレットキー
+   - `IP_HASH_SALT` … 自分で決めた長いランダムな文字列。例はパスワード生成サイトで20文字以上
+5. 関数の **Verify JWT** はオンのままで大丈夫です
+
+### 4. サイトに公開用のキーを書く
+
+1. Supabase の **Project Settings** → **API** を開きます
+2. **Project URL** をコピーします
+3. **anon** / **public** と書いてあるキーをコピーします。**service_role** はコピーしないでください
+4. `src/config.ts` の `community` を、次のように書き換えます
 
 ```ts
-export const comments = {
+export const community = {
   enabled: true,
-  siteId: 'ここにshortname',
+  supabaseUrl: 'https://xxxx.supabase.co',
+  supabaseAnonKey: 'ここに anon キー',
+  turnstileSiteKey: 'ここに Turnstile のサイトキー',
 };
 ```
 
-6. Commit します。`main` に入ると、数分で感想欄と掲示板が出ます
+5. Commit します。`main` に入ると、数分で感想欄と掲示板が開きます
 
-初期状態では、アカウントなしのゲスト投稿がオンです。読者はニックネームと本文だけで書けます。ゲスト投稿をオフにすると、読者は GraphComment のアカウントが必要になります。小さな文庫では、オンのままが書きやすいです。
+### 書き込みを消す
 
-### 投稿を消す、公開前に確認する
+1. Supabase にログインし、自分のプロジェクトを開きます
+2. 左の **Table Editor** を開きます
+3. 消したい場所の表を選びます
+   - スレッドごと消す … `threads`。返信も一緒に消えます
+   - 返信だけ消す … `replies`
+   - 作品の感想を消す … `story_comments`
+4. 行の右側のメニューから **Delete** を押します
 
-1. [graphcomment.com](https://graphcomment.com/) にログインします
-2. 自分のサイトの管理画面を開きます
-3. コメントの一覧を開きます
-4. 消したい書き込みを選んで削除します。管理画面の中から、公開されているコメントも消せます
-5. 載せる前に自分の目で見たいときは、同じ管理画面で事前承認（pre-moderation）をオンにします。オンにすると、承認するまで読者には見えません
+禁止したい言葉は、`ng_words` の表に行を足します。`word` の列に、含められたら投稿を断る言葉を書きます。最初から、カジノや副業の語が少し入っています。不要ならその行を消してかまいません。
 
-スパムが多いときは、管理画面のスパム対策や、リンクを含む投稿を止める設定を使ってください。無料プランには、月 100 件までの AI による下読みも付いています。最終的に消すかどうかは、管理画面で自分で決めます。
+同じ人から短時間に続く投稿は、自動で断ります。リンクを3つ以上入れた本文も断ります。
 
 ## 下書きとして保存する
 

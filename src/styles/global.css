@@ -880,8 +880,112 @@ main {
   font-weight: 500;
 }
 
-.comments #graphcomment {
-  min-height: 286px;
+.thread-list,
+.talk-posts {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.thread-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.thread-title {
+  font-family: var(--font-story);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.thread-meta,
+.talk-meta,
+.talk-status {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.talk-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.talk-label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.talk-label input,
+.talk-label textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.7;
+}
+
+.talk-submit {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #f7f3ec;
+  font: inherit;
+  cursor: pointer;
+}
+
+.talk-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.talk-post {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.talk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+}
+
+.talk-name {
+  color: var(--ink);
+}
+
+.talk-body {
+  margin: 0.35rem 0 0;
+  line-height: 1.9;
+}
+
+.talk-reply-heading {
+  margin: 1.6rem 0 0;
+  font-family: var(--font-story);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.talk-captcha {
+  min-height: 65px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .talk-submit {
+    color: #17211c;
+  }
 }
 
 .comments-pending {
