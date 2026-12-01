@@ -9,7 +9,7 @@ import { getPublishedStories } from '../lib/stories';
 const stories = (await getPublishedStories()).slice(0, 6);
 ---
 
-<BaseLayout title={siteConfig.name} description={siteConfig.description} fullTitle>
+<BaseLayout title={siteConfig.name} description={siteConfig.description} fullTitle showGenres>
   <section class="hero">
     <p class="eyebrow">{siteConfig.tagline}</p>
     <h1>{siteConfig.name}</h1>

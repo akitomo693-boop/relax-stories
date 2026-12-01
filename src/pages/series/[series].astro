@@ -19,7 +19,7 @@ if (!group) throw new Error(`シリーズが見つかりません: ${series}`);
 const description = `「${group.name}」の各話を、話数の順にまとめています。`;
 ---
 
-<BaseLayout title={group.name} description={description}>
+<BaseLayout title={group.name} description={description} showGenres>
   <p class="eyebrow">連載</p>
   <h1 class="page-title">{group.name}</h1>
   <p class="page-intro">

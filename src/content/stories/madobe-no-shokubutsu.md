@@ -2,6 +2,7 @@
 title: 窓辺の植物（下書き見本）
 date: 2026-12-01
 description: 下書きの見本です。draft が true のため、公開サイトには出ません。
+genre: 日常
 tags:
   - 短編
 draft: true

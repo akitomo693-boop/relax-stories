@@ -64,6 +64,18 @@ export function seriesNeighbors(
   };
 }
 
+export function collectGenres(stories: Story[]): { genre: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const story of stories) {
+    const genre = story.data.genre;
+    if (!genre) continue;
+    counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([genre, count]) => ({ genre, count }))
+    .sort((a, b) => a.genre.localeCompare(b.genre, 'ja') || b.count - a.count);
+}
+
 export function collectTags(stories: Story[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const story of stories) {

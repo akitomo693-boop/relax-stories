@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import { formatDate, formatIsoDate } from '../../lib/dates';
-import { seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
+import { genrePath, seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
 import { readingMinutes } from '../../lib/reading-time';
 import { getPublishedStories, seriesNeighbors } from '../../lib/stories';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -50,6 +50,11 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
       <h1>{story.data.title}</h1>
       <p class="meta">
         <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+        {
+          story.data.genre && (
+            <a href={genrePath(story.data.genre)}>{story.data.genre}</a>
+          )
+        }
         <span>読了の目安 {minutes}分</span>
       </p>
       <p class="dek">{story.data.description}</p>

@@ -1,6 +1,6 @@
 ---
 import { formatDate, formatIsoDate } from '../lib/dates';
-import { seriesPath, storyPath, tagPath } from '../lib/paths';
+import { genrePath, seriesPath, storyPath, tagPath } from '../lib/paths';
 import { readingMinutes } from '../lib/reading-time';
 import type { Story } from '../lib/stories';
 
@@ -23,6 +23,9 @@ const { stories } = Astro.props;
             <article class="story-card">
               <p class="meta">
                 <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+                {story.data.genre && (
+                  <a href={genrePath(story.data.genre)}>{story.data.genre}</a>
+                )}
                 <span>読了の目安 {minutes}分</span>
                 {story.data.draft && <span>下書き</span>}
               </p>

@@ -26,6 +26,10 @@ const stories = defineCollection({
         (value) => (typeof value === 'string' ? [value] : value),
         z.array(text('タグ')).default([]),
       ),
+      genre: z.preprocess(
+        (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+        text('genre（ジャンル）').optional(),
+      ),
       series: text('series（シリーズ名）').optional(),
       episode: z
         .number({ error: 'episode（話数）は 1 のような数字にしてください。' })

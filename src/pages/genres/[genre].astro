@@ -1,0 +1,24 @@
+---
+import StoryList from '../../components/StoryList.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectGenres, getPublishedStories } from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const stories = await getPublishedStories();
+  return collectGenres(stories).map(({ genre }) => ({ params: { genre } }));
+}
+
+const { genre } = Astro.params;
+if (!genre) throw new Error('ジャンルがありません');
+
+const stories = (await getPublishedStories()).filter((story) => story.data.genre === genre);
+const description = `「${genre}」の作品です。${siteConfig.name}のジャンル別一覧。`;
+---
+
+<BaseLayout title={genre} description={description} showGenres>
+  <p class="eyebrow">ジャンル</p>
+  <h1 class="page-title">{genre}</h1>
+  <p class="page-intro">このジャンルの作品です。</p>
+  <StoryList stories={stories} />
+</BaseLayout>

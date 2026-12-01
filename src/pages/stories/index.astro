@@ -11,7 +11,7 @@ const series = groupSeries(stories);
 const description = `${siteConfig.name}に掲載している短編と連載の一覧です。`;
 ---
 
-<BaseLayout title="作品一覧" description={description}>
+<BaseLayout title="作品一覧" description={description} showGenres>
   <h1 class="page-title">作品一覧</h1>
   <p class="page-intro">タグを選ぶと、その言葉が付いた作品だけを表示します。</p>
   <TagFilter />

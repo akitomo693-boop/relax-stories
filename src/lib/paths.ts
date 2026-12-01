@@ -14,6 +14,10 @@ export function tagPath(tag: string): string {
   return withBase(`/tags/${encodeURIComponent(tag)}/`);
 }
 
+export function genrePath(genre: string): string {
+  return withBase(`/genres/${encodeURIComponent(genre)}/`);
+}
+
 export function seriesPath(series: string): string {
   return withBase(`/series/${encodeURIComponent(series)}/`);
 }

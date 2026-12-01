@@ -17,7 +17,7 @@ const stories = (await getPublishedStories()).filter((story) => story.data.tags.
 const description = `「${tag}」のタグが付いた、${siteConfig.name}の作品です。`;
 ---
 
-<BaseLayout title={`「${tag}」の作品`} description={description}>
+<BaseLayout title={`「${tag}」の作品`} description={description} showGenres>
   <p class="eyebrow">タグ</p>
   <h1 class="page-title">{tag}</h1>
   <p class="page-intro">このタグが付いた作品です。</p>

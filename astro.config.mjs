@@ -10,7 +10,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !/\/(404\/|rss\.xml|robots\.txt)$/.test(page),
+      filter: (page) => !/\/(404\/|rss\.xml|robots\.txt|search-index\.json)$/.test(page),
     }),
   ],
 });
