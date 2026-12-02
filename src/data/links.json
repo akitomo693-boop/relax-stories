@@ -2,7 +2,7 @@
   {
     "title": "雨の窓辺（見本）",
     "url": "https://example.com/sample-ame",
-    "genre": "幻想"
+    "genre": ["幻想", "癒し"]
   },
   {
     "title": "月待ちの坂（見本）",

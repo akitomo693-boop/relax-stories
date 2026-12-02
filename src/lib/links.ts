@@ -1,6 +1,6 @@
 import rawLinks from '../data/links.json';
 import { z } from 'astro/zod';
-import { collectGenres, getPublishedStories } from './stories';
+import { countGenres, normalizeGenreInput } from './genres';
 
 const linkSchema = z
   .object({
@@ -12,53 +12,66 @@ const linkSchema = z
       .string({ error: 'url（リンク）を書いてください。' })
       .trim()
       .url('url は https://example.com/… のように書いてください。'),
-    genre: z
-      .string({ error: 'genre（ジャンル）を書いてください。' })
-      .trim()
-      .min(1, 'genre（ジャンル）を空にしないでください。'),
+    genre: z.preprocess(
+      normalizeGenreInput,
+      z
+        .array(
+          z
+            .string({ error: 'genre（ジャンル）は言葉で書いてください。' })
+            .trim()
+            .min(1, 'genre（ジャンル）を空にしないでください。'),
+        )
+        .min(1, 'genre（ジャンル）を1つ以上書いてください。'),
+    ),
   })
   .strict();
 
 export interface ExternalLink {
   title: string;
   url: string;
-  genre: string;
+  genres: string[];
 }
 
 const allowedKeys = new Set(['title', 'url', 'genre']);
 
-/** src/data/links.json を読み、作品と同じジャンルだけを通します。 */
-export async function getLinks(): Promise<ExternalLink[]> {
+/** src/data/links.json を読みます。ジャンルは作品とは別で、いくつでも書けます。 */
+export function getLinks(): ExternalLink[] {
   if (!Array.isArray(rawLinks)) {
     throw new Error('src/data/links.json は [ ] で囲んだ一覧にしてください。');
   }
 
   rawLinks.forEach((item, index) => {
+    const where = `src/data/links.json の ${index + 1} 件目`;
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      throw new Error(`src/data/links.json の ${index + 1} 件目が、項目の形になっていません。`);
+      throw new Error(`${where}が、項目の形になっていません。`);
     }
     const extra = Object.keys(item).filter((key) => !allowedKeys.has(key));
     if (extra.length > 0) {
       throw new Error(
-        `src/data/links.json の ${index + 1} 件目に、使えない項目があります: ${extra.join(', ')}。書けるのは title, url, genre だけです。`,
+        `${where}に、使えない項目があります: ${extra.join(', ')}。書けるのは title, url, genre だけです。`,
       );
+    }
+    const genre = 'genre' in item ? item.genre : undefined;
+    if (
+      genre == null ||
+      genre === '' ||
+      (Array.isArray(genre) && (genre.length === 0 || genre.every((name) => name === '')))
+    ) {
+      throw new Error(`${where}の genre（ジャンル）を1つ以上書いてください。`);
     }
   });
 
-  const parsed = z.array(linkSchema).parse(rawLinks);
-  const genres = collectGenres(await getPublishedStories());
-  const known = new Set(genres.map((item) => item.genre));
-  for (const link of parsed) {
-    if (!known.has(link.genre)) {
-      const list = [...known].join('、') || '（まだありません）';
-      throw new Error(
-        `リンク「${link.title}」の genre「${link.genre}」は、作品で使っているジャンルにありません。今あるジャンル: ${list}`,
-      );
-    }
-  }
-  return parsed;
+  return linkSchema.array().parse(rawLinks).map((link) => ({
+    title: link.title,
+    url: link.url,
+    genres: link.genre,
+  }));
 }
 
-export async function linksInGenre(genre: string): Promise<ExternalLink[]> {
-  return (await getLinks()).filter((link) => link.genre === genre);
+export function collectLinkGenres(links: ExternalLink[]): { genre: string; count: number }[] {
+  return countGenres(links.map((link) => link.genres));
+}
+
+export function linksInGenre(genre: string): ExternalLink[] {
+  return getLinks().filter((link) => link.genres.includes(genre));
 }

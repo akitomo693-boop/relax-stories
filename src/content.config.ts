@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { normalizeGenreInput } from './lib/genres';
 
 const text = (label: string) =>
   z
@@ -27,8 +28,8 @@ const stories = defineCollection({
         z.array(text('タグ')).default([]),
       ),
       genre: z.preprocess(
-        (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
-        text('genre（ジャンル）').optional(),
+        normalizeGenreInput,
+        z.array(text('genre（ジャンル）')).optional(),
       ),
       series: text('series（シリーズ名）').optional(),
       episode: z

@@ -8,7 +8,7 @@ export const GET: APIRoute = async () => {
   const items = stories.map((story) => ({
     title: story.data.title,
     description: story.data.description,
-    genre: story.data.genre ?? '',
+    genre: (story.data.genre ?? []).join(' · '),
     tags: story.data.tags,
     body: toPlainText(story.body ?? ''),
     url: storyPath(story.id),

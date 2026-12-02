@@ -4,7 +4,7 @@ import { siteConfig } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLinks } from '../../lib/links';
 
-const links = await getLinks();
+const links = getLinks();
 const description = `${siteConfig.name}の外にある、やすらぎの作品へのリンク集です。`;
 ---
 

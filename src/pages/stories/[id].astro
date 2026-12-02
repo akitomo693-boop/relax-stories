@@ -53,9 +53,9 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
       <p class="meta">
         <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
         {
-          story.data.genre && (
-            <a href={genrePath(story.data.genre)}>{story.data.genre}</a>
-          )
+          story.data.genre?.map((genre) => (
+            <a href={genrePath(genre)}>{genre}</a>
+          ))
         }
         <span>読了の目安 {minutes}分</span>
       </p>

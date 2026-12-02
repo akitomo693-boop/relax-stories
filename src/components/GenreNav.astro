@@ -1,5 +1,5 @@
 ---
-import { getLinks } from '../lib/links';
+import { collectLinkGenres, getLinks } from '../lib/links';
 import { genrePath, linkGenrePath, linksPath, withBase } from '../lib/paths';
 import { collectGenres, getPublishedStories } from '../lib/stories';
 
@@ -9,10 +9,10 @@ interface Props {
 
 const { placement } = Astro.props;
 const stories = await getPublishedStories();
-const genres = collectGenres(stories);
-const externalLinks = await getLinks();
+const externalLinks = getLinks();
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const onLinkPages = current.startsWith(withBase('/links/'));
+const genres = onLinkPages ? collectLinkGenres(externalLinks) : collectGenres(stories);
 const allHref = onLinkPages ? linksPath() : withBase('/stories/');
 
 const links = [
@@ -25,9 +25,7 @@ const links = [
   ...genres.map((item) => ({
     href: onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre),
     label: item.genre,
-    count: onLinkPages
-      ? externalLinks.filter((link) => link.genre === item.genre).length
-      : item.count,
+    count: item.count,
     current: current === (onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre)),
   })),
 ];
@@ -48,7 +46,11 @@ const links = [
         ))}
       </ul>
       {genres.length === 0 && (
-        <p class="genre-empty">作品に genre を書くと、ここにジャンルが増えます。</p>
+        <p class="genre-empty">
+          {onLinkPages
+            ? 'リンクの genre を書くと、ここにジャンルが増えます。'
+            : '作品に genre を書くと、ここにジャンルが増えます。'}
+        </p>
       )}
     </nav>
   ) : (
