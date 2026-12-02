@@ -1,0 +1,86 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { countGenres } from './genres';
+
+export type Story = CollectionEntry<'stories'>;
+
+export interface SeriesGroup {
+  name: string;
+  episodes: Story[];
+}
+
+function compareByDateDesc(a: Story, b: Story): number {
+  const delta = b.data.date.valueOf() - a.data.date.valueOf();
+  if (delta !== 0) return delta;
+  return a.id.localeCompare(b.id);
+}
+
+function compareByEpisode(a: Story, b: Story): number {
+  const delta = (a.data.episode ?? 0) - (b.data.episode ?? 0);
+  if (delta !== 0) return delta;
+  return a.id.localeCompare(b.id);
+}
+
+/**
+ * 掲載する作品です。日付の新しい順。
+ * `npm run dev` のあいだは下書きも含まれます。`npm run build` では下書きを除きます。
+ */
+export async function getPublishedStories(): Promise<Story[]> {
+  const stories = await getCollection('stories', ({ data }) => {
+    return import.meta.env.DEV || data.draft !== true;
+  });
+  return stories.sort(compareByDateDesc);
+}
+
+export function groupSeries(stories: Story[]): SeriesGroup[] {
+  const map = new Map<string, Story[]>();
+  for (const story of stories) {
+    const name = story.data.series;
+    if (!name) continue;
+    const list = map.get(name);
+    if (list) list.push(story);
+    else map.set(name, [story]);
+  }
+
+  return [...map.entries()]
+    .map(([name, episodes]) => ({
+      name,
+      episodes: [...episodes].sort(compareByEpisode),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+}
+
+export function seriesNeighbors(
+  story: Story,
+  stories: Story[],
+): { prev?: Story; next?: Story } {
+  if (!story.data.series) return {};
+  const episodes = stories
+    .filter((item) => item.data.series === story.data.series)
+    .sort(compareByEpisode);
+  const index = episodes.findIndex((item) => item.id === story.id);
+  if (index < 0) return {};
+  return {
+    prev: index > 0 ? episodes[index - 1] : undefined,
+    next: episodes[index + 1],
+  };
+}
+
+export function storyGenres(story: Story): string[] {
+  return story.data.genre ?? [];
+}
+
+export function collectGenres(stories: Story[]): { genre: string; count: number }[] {
+  return countGenres(stories.map((story) => storyGenres(story)));
+}
+
+export function collectTags(stories: Story[]): { tag: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const story of stories) {
+    for (const tag of story.data.tags) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ja'));
+}

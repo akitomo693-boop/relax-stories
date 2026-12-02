@@ -1,0 +1,36 @@
+---
+import { communityConfig } from '../lib/community';
+
+const config = communityConfig();
+---
+
+{
+  config.ready ? (
+    <div
+      class="board-app"
+      data-community-board
+      data-supabase-url={config.supabaseUrl}
+      data-supabase-anon-key={config.supabaseAnonKey}
+      data-turnstile-site-key={config.turnstileSiteKey}
+    >
+      <h1 class="page-title">掲示板</h1>
+      <p class="page-intro">スレッドを立てて、返信できます。名前はニックネームだけで大丈夫です。</p>
+      <p class="talk-status">読み込んでいます…</p>
+    </div>
+  ) : (
+    <>
+      <h1 class="page-title">掲示板</h1>
+      <p class="page-intro">スレッドを立てて、返信できます。名前はニックネームだけで大丈夫です。</p>
+      <p class="comments-pending">掲示板は、準備ができてから開きます。</p>
+    </>
+  )
+}
+
+{
+  config.ready && (
+    <script>
+      import { mountCommunity } from '../scripts/community';
+      mountCommunity();
+    </script>
+  )
+}

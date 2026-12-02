@@ -1,0 +1,11 @@
+---
+import CommunityBoard from '../components/CommunityBoard.astro';
+import { siteConfig } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const description = `${siteConfig.name}の掲示板です。スレッドを立てて、返信できます。`;
+---
+
+<BaseLayout title="掲示板" description={description}>
+  <CommunityBoard />
+</BaseLayout>

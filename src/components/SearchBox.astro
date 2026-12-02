@@ -1,0 +1,129 @@
+---
+const indexUrl = `${import.meta.env.BASE_URL}search-index.json`;
+---
+
+<form class="search" role="search">
+  <label class="sr-only" for="site-search">作品を検索</label>
+  <input
+    id="site-search"
+    type="search"
+    placeholder="作品を検索"
+    autocomplete="off"
+    enterkeyhint="search"
+    aria-autocomplete="list"
+    aria-controls="search-results"
+    aria-expanded="false"
+  />
+  <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+</form>
+
+<script define:vars={{ indexUrl }}>
+  const input = document.querySelector('#site-search');
+  const list = document.querySelector('#search-results');
+  if (input instanceof HTMLInputElement && list instanceof HTMLUListElement) {
+    const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase('ja');
+    let records = null;
+    let request = null;
+
+    const load = () => {
+      if (!request) {
+        request = fetch(indexUrl)
+          .then((response) => {
+            if (!response.ok) throw new Error('search index');
+            return response.json();
+          })
+          .then((items) => {
+            records = items.map((item) => ({
+              ...item,
+              haystack: normalize(
+                [item.title, item.description, item.genre, item.tags.join(' '), item.body].join(
+                  '\n',
+                ),
+              ),
+            }));
+            return records;
+          });
+      }
+      return request;
+    };
+
+    const hide = () => {
+      list.hidden = true;
+      list.replaceChildren();
+      input.setAttribute('aria-expanded', 'false');
+    };
+
+    const showMessage = (message) => {
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      const item = document.createElement('li');
+      item.className = 'search-empty';
+      item.textContent = message;
+      list.replaceChildren(item);
+    };
+
+    const showResults = (items) => {
+      list.replaceChildren();
+      if (items.length === 0) {
+        showMessage('見つかりませんでした');
+        return;
+      }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      for (const item of items) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.url;
+        const title = document.createElement('span');
+        title.className = 'hit-title';
+        title.textContent = item.title;
+        const meta = document.createElement('span');
+        meta.className = 'hit-meta';
+        meta.textContent = [item.genre, item.description].filter(Boolean).join(' · ');
+        link.append(title, meta);
+        li.append(link);
+        list.append(li);
+      }
+    };
+
+    const search = async () => {
+      const query = input.value.trim();
+      if (!query) {
+        hide();
+        return;
+      }
+      try {
+        const items = await load();
+        const terms = normalize(query).split(/\s+/).filter(Boolean);
+        const matched = items
+          .filter((item) => terms.every((term) => item.haystack.includes(term)))
+          .slice(0, 8);
+        showResults(matched);
+      } catch {
+        showMessage('検索データを読み込めませんでした');
+      }
+    };
+
+    input.addEventListener('input', () => {
+      void search();
+    });
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) void search();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        input.value = '';
+        hide();
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const first = list.querySelector('a');
+        if (first instanceof HTMLAnchorElement) window.location.href = first.href;
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Node) || !input.form?.contains(event.target)) hide();
+    });
+    input.form?.addEventListener('submit', (event) => event.preventDefault());
+  }
+</script>

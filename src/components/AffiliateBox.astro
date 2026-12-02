@@ -1,0 +1,29 @@
+---
+// 広告・紹介リンクの枠です。
+// src/config.ts の affiliate.enabled が false のあいだ、または items が空のあいだは、何も出力しません。
+import { affiliate } from '../config';
+
+const items = affiliate.enabled
+  ? affiliate.items.filter((item) => item.title.trim() && item.text.trim() && item.url.trim())
+  : [];
+---
+
+{
+  items.length > 0 && (
+    <aside class="affiliate" aria-label="紹介リンク">
+      <p class="affiliate-label">ご案内</p>
+      {items.map((item) => (
+        <div class="affiliate-item">
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
+          <p>
+            <a href={item.url} rel="sponsored noopener noreferrer" target="_blank">
+              {item.linkLabel?.trim() || '詳しく見る'}
+            </a>
+          </p>
+        </div>
+      ))}
+      <p class="affiliate-note">広告・アフィリエイトリンクを含むことがあります。</p>
+    </aside>
+  )
+}

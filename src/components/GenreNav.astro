@@ -1,0 +1,73 @@
+---
+import { collectLinkGenres, getLinks } from '../lib/links';
+import { genrePath, linkGenrePath, linksPath, withBase } from '../lib/paths';
+import { collectGenres, getPublishedStories } from '../lib/stories';
+
+interface Props {
+  placement: 'sidebar' | 'mobile';
+}
+
+const { placement } = Astro.props;
+const stories = await getPublishedStories();
+const externalLinks = getLinks();
+const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const onLinkPages = current.startsWith(withBase('/links/'));
+const genres = onLinkPages ? collectLinkGenres(externalLinks) : collectGenres(stories);
+const allHref = onLinkPages ? linksPath() : withBase('/stories/');
+
+const links = [
+  {
+    href: allHref,
+    label: 'すべて',
+    count: onLinkPages ? externalLinks.length : stories.length,
+    current: current === allHref,
+  },
+  ...genres.map((item) => ({
+    href: onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre),
+    label: item.genre,
+    count: item.count,
+    current: current === (onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre)),
+  })),
+];
+---
+
+{
+  placement === 'sidebar' ? (
+    <nav class="genre-sidebar" aria-label="ジャンル">
+      <p class="genre-heading">ジャンル</p>
+      <ul class="genre-list">
+        {links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+              <span>{link.label}</span>
+              <span class="genre-count">{link.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {genres.length === 0 && (
+        <p class="genre-empty">
+          {onLinkPages
+            ? 'リンクの genre を書くと、ここにジャンルが増えます。'
+            : '作品に genre を書くと、ここにジャンルが増えます。'}
+        </p>
+      )}
+    </nav>
+  ) : (
+    <details class="genre-mobile">
+      <summary>ジャンル</summary>
+      <nav aria-label="ジャンル">
+        <ul class="genre-list">
+          {links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+                <span>{link.label}</span>
+                <span class="genre-count">{link.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )
+}

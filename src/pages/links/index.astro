@@ -1,0 +1,17 @@
+---
+import LinkList from '../../components/LinkList.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLinks } from '../../lib/links';
+
+const links = getLinks();
+const description = `${siteConfig.name}の外にある、やすらぎの作品へのリンク集です。`;
+---
+
+<BaseLayout title="リンク集" description={description} showGenres>
+  <h1 class="page-title">リンク集</h1>
+  <p class="page-intro">
+    他のサイトで公開されている、やすらぎの作品へのリンクです。左のジャンルで絞り込めます。
+  </p>
+  <LinkList links={links} />
+</BaseLayout>

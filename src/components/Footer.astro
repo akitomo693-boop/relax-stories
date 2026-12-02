@@ -1,0 +1,23 @@
+---
+import { siteConfig } from '../config';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+const links = [
+  { href: withBase('/stories/'), label: '作品' },
+  { href: withBase('/links/'), label: 'リンク集' },
+  { href: withBase('/board/'), label: '掲示板' },
+  { href: withBase('/about/'), label: '文庫について' },
+  { href: withBase('/privacy/'), label: 'プライバシーポリシー' },
+  { href: withBase('/rss.xml'), label: 'RSS' },
+];
+---
+
+<footer class="site-footer">
+  <div class="frame inner">
+    <nav class="footer-nav" aria-label="フッター">
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+    </nav>
+    <p class="copy">© {year} {siteConfig.author}</p>
+  </div>
+</footer>

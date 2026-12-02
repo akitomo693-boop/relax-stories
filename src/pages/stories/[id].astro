@@ -1,0 +1,112 @@
+---
+import { render } from 'astro:content';
+import AffiliateBox from '../../components/AffiliateBox.astro';
+import RatingSlot from '../../components/RatingSlot.astro';
+import StoryDiscussion from '../../components/StoryDiscussion.astro';
+import { formatDate, formatIsoDate } from '../../lib/dates';
+import { genrePath, seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
+import { readingMinutes } from '../../lib/reading-time';
+import { getPublishedStories, seriesNeighbors } from '../../lib/stories';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const stories = await getPublishedStories();
+  return stories.map((story) => ({ params: { id: story.id } }));
+}
+
+const { id } = Astro.params;
+const stories = await getPublishedStories();
+const story = stories.find((item) => item.id === id);
+if (!story) {
+  throw new Error(`作品が見つかりません: ${id}`);
+}
+
+const { Content } = await render(story);
+const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
+const neighbors = seriesNeighbors(story, stories);
+const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined;
+---
+
+<BaseLayout
+  title={story.data.title}
+  description={story.data.description}
+  ogType="article"
+  publishedTime={story.data.date}
+  noindex={story.data.draft}
+>
+  <article>
+    {
+      story.data.draft && (
+        <p class="draft-banner">これは下書きです。公開サイトには表示されません。</p>
+      )
+    }
+    <header class="story-header">
+      {
+        story.data.series && story.data.episode && seriesHref && (
+          <p class="series-label">
+            <a href={seriesHref}>{story.data.series}</a>
+            <span> 第{story.data.episode}話</span>
+          </p>
+        )
+      }
+      <h1>{story.data.title}</h1>
+      <p class="meta">
+        <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+        {
+          story.data.genre?.map((genre) => (
+            <a href={genrePath(genre)}>{genre}</a>
+          ))
+        }
+        <span>読了の目安 {minutes}分</span>
+      </p>
+      <p class="dek">{story.data.description}</p>
+      <RatingSlot type="story" id={story.id} />
+    </header>
+    <div class="story-body">
+      <Content />
+    </div>
+    <AffiliateBox />
+    {
+      seriesHref && (
+        <nav class="pager" aria-label="前後の話">
+          {
+            neighbors.prev && (
+              <a class="prev" rel="prev" href={storyPath(neighbors.prev.id)}>
+                <span class="pager-kicker">前の話</span>
+                <strong>
+                  第{neighbors.prev.data.episode}話 {neighbors.prev.data.title}
+                </strong>
+              </a>
+            )
+          }
+          <a class="pager-index" href={seriesHref}>連載の一覧</a>
+          {
+            neighbors.next && (
+              <a class="next" rel="next" href={storyPath(neighbors.next.id)}>
+                <span class="pager-kicker">次の話</span>
+                <strong>
+                  第{neighbors.next.data.episode}話 {neighbors.next.data.title}
+                </strong>
+              </a>
+            )
+          }
+        </nav>
+      )
+    }
+    <footer class="story-end">
+      {
+        story.data.tags.length > 0 && (
+          <ul class="tags">
+            {story.data.tags.map((tag) => (
+              <li>
+                <a href={tagPath(tag)}>{tag}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <a class="back-link" href={withBase('/stories/')}>作品一覧へ戻る</a>
+    </footer>
+    <StoryDiscussion storyId={story.id} />
+  </article>
+</BaseLayout>

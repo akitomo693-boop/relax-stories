@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import GenreNav from '../components/GenreNav.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  fullTitle?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: Date;
+  noindex?: boolean;
+  /** 一覧系のページだけ、左にジャンルを出します。作品本文では出しません。 */
+  showGenres?: boolean;
+}
+
+const { showGenres = false, ...head } = Astro.props;
+---
+
+<html lang="ja">
+  <head>
+    <BaseHead {...head} />
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へスキップ</a>
+    <Header showGenres={showGenres} />
+    <main id="main">
+      {
+        showGenres ? (
+          <div class="frame shell">
+            <GenreNav placement="sidebar" />
+            <div class="shell-main">
+              <slot />
+            </div>
+          </div>
+        ) : (
+          <div class="wrap">
+            <slot />
+          </div>
+        )
+      }
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,80 @@
+---
+import { communityConfig } from '../lib/community';
+import { formatDate, formatIsoDate } from '../lib/dates';
+import { genrePath, seriesPath, storyPath, tagPath } from '../lib/paths';
+import { readingMinutes } from '../lib/reading-time';
+import type { Story } from '../lib/stories';
+
+interface Props {
+  stories: Story[];
+}
+
+const { stories } = Astro.props;
+const community = communityConfig();
+---
+
+{
+  stories.length === 0 ? (
+    <p class="empty">まだ作品がありません。</p>
+  ) : (
+    <div
+      class="story-catalog"
+      data-supabase-url={community.ready ? community.supabaseUrl : undefined}
+      data-supabase-anon-key={community.ready ? community.supabaseAnonKey : undefined}
+      data-turnstile-site-key={community.ready ? community.turnstileSiteKey : undefined}
+    >
+    {community.ready && (
+      <div class="sort-bar" data-story-sort>
+        <button type="button" data-sort="new" aria-pressed="true">新しい順</button>
+        <button type="button" data-sort="rating">評価順</button>
+      </div>
+    )}
+    <ul class="story-list">
+      {stories.map((story) => {
+        const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
+        return (
+          <li data-story-id={story.id}>
+            <article class="story-card">
+              <p class="meta">
+                <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+                {story.data.genre?.map((genre) => (
+                  <a href={genrePath(genre)}>{genre}</a>
+                ))}
+                <span>読了の目安 {minutes}分</span>
+                {story.data.draft && <span>下書き</span>}
+              </p>
+              <h2>
+                <a href={storyPath(story.id)}>{story.data.title}</a>
+              </h2>
+              {story.data.series && story.data.episode && (
+                <p class="series-label">
+                  <a href={seriesPath(story.data.series)}>{story.data.series}</a>
+                  <span> 第{story.data.episode}話</span>
+                </p>
+              )}
+              <p class="summary">{story.data.description}</p>
+              {community.ready && <div class="rating-slot" />}
+              {story.data.tags.length > 0 && (
+                <ul class="tags">
+                  {story.data.tags.map((tag) => (
+                    <li>
+                      <a href={tagPath(tag)}>{tag}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+    </div>
+  )
+}
+
+{community.ready && (
+  <script>
+    import { mountCommunity } from '../scripts/community';
+    mountCommunity();
+  </script>
+)}

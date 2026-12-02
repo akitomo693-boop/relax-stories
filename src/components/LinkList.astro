@@ -1,0 +1,32 @@
+---
+import type { ExternalLink } from '../lib/links';
+
+interface Props {
+  links: ExternalLink[];
+}
+
+const { links } = Astro.props;
+---
+
+{
+  links.length === 0 ? (
+    <p class="empty">このジャンルのリンクはまだありません。</p>
+  ) : (
+    <ul class="link-list">
+      {links.map((link) => (
+        <li>
+          <a href={link.url} target="_blank" rel="noopener noreferrer nofollow">
+            <span class="link-title">{link.title}</span>
+            <span class="link-meta">
+              {link.genres.map((genre) => (
+                <span>{genre}</span>
+              ))}
+              <span>外部サイト</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+<p class="link-note">各作品の著作権は作者に帰属します。リンク先は外部サイトです。</p>
