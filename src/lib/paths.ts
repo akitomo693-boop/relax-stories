@@ -21,3 +21,11 @@ export function genrePath(genre: string): string {
 export function seriesPath(series: string): string {
   return withBase(`/series/${encodeURIComponent(series)}/`);
 }
+
+export function linksPath(): string {
+  return withBase('/links/');
+}
+
+export function linkGenrePath(genre: string): string {
+  return withBase(`/links/${encodeURIComponent(genre)}/`);
+}

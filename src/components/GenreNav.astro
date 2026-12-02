@@ -1,5 +1,6 @@
 ---
-import { genrePath, withBase } from '../lib/paths';
+import { getLinks } from '../lib/links';
+import { genrePath, linkGenrePath, linksPath, withBase } from '../lib/paths';
 import { collectGenres, getPublishedStories } from '../lib/stories';
 
 interface Props {
@@ -9,16 +10,25 @@ interface Props {
 const { placement } = Astro.props;
 const stories = await getPublishedStories();
 const genres = collectGenres(stories);
+const externalLinks = await getLinks();
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
-const allHref = withBase('/stories/');
+const onLinkPages = current.startsWith(withBase('/links/'));
+const allHref = onLinkPages ? linksPath() : withBase('/stories/');
 
 const links = [
-  { href: allHref, label: 'すべて', count: stories.length, current: current === allHref },
+  {
+    href: allHref,
+    label: 'すべて',
+    count: onLinkPages ? externalLinks.length : stories.length,
+    current: current === allHref,
+  },
   ...genres.map((item) => ({
-    href: genrePath(item.genre),
+    href: onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre),
     label: item.genre,
-    count: item.count,
-    current: current === genrePath(item.genre),
+    count: onLinkPages
+      ? externalLinks.filter((link) => link.genre === item.genre).length
+      : item.count,
+    current: current === (onLinkPages ? linkGenrePath(item.genre) : genrePath(item.genre)),
   })),
 ];
 ---

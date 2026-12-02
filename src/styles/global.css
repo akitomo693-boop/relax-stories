@@ -892,6 +892,47 @@ main {
   font-size: 0.8rem;
 }
 
+.link-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.link-list a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.95rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.link-title {
+  font-family: var(--font-story);
+  font-size: 1.15rem;
+  line-height: 1.55;
+  line-break: strict;
+  word-break: normal;
+  word-break: auto-phrase;
+}
+
+.link-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.link-note {
+  margin-top: 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
 .empty {
   margin: 1.4rem 0;
   color: var(--ink-soft);

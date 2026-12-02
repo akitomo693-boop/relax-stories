@@ -1,0 +1,25 @@
+---
+import LinkList from '../../components/LinkList.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { linksInGenre } from '../../lib/links';
+import { collectGenres, getPublishedStories } from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const genres = collectGenres(await getPublishedStories());
+  return genres.map(({ genre }) => ({ params: { genre } }));
+}
+
+const { genre } = Astro.params;
+if (!genre) throw new Error('ジャンルがありません');
+
+const links = await linksInGenre(genre);
+const description = `「${genre}」の外部リンクです。${siteConfig.name}のリンク集。`;
+---
+
+<BaseLayout title={`${genre}のリンク`} description={description} showGenres>
+  <p class="eyebrow">リンク集</p>
+  <h1 class="page-title">{genre}</h1>
+  <p class="page-intro">このジャンルの、外部サイトへのリンクです。</p>
+  <LinkList links={links} />
+</BaseLayout>
