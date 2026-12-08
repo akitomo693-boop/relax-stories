@@ -2,11 +2,15 @@
 import { render } from 'astro:content';
 import AffiliateBox from '../../components/AffiliateBox.astro';
 import RatingSlot from '../../components/RatingSlot.astro';
+import ReaderControls from '../../components/ReaderControls.astro';
+import RelatedStories from '../../components/RelatedStories.astro';
+import ShareBar from '../../components/ShareBar.astro';
 import StoryDiscussion from '../../components/StoryDiscussion.astro';
+import { siteConfig } from '../../config';
 import { formatDate, formatIsoDate } from '../../lib/dates';
 import { genrePath, seriesPath, storyPath, tagPath, withBase } from '../../lib/paths';
 import { readingMinutes } from '../../lib/reading-time';
-import { getPublishedStories, seriesNeighbors } from '../../lib/stories';
+import { getPublishedStories, nextRead, relatedStories, seriesNeighbors } from '../../lib/stories';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
@@ -25,6 +29,11 @@ const { Content } = await render(story);
 const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
 const neighbors = seriesNeighbors(story, stories);
 const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined;
+const suggestion = nextRead(story, stories, neighbors.next);
+const related = relatedStories(story, stories, 3).filter(
+  (item) => item.id !== suggestion?.story.id,
+);
+const shareUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteOrigin).href;
 ---
 
 <BaseLayout
@@ -34,12 +43,13 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
   publishedTime={story.data.date}
   noindex={story.data.draft}
 >
-  <article>
+  <article data-reading-id={story.id}>
     {
       story.data.draft && (
         <p class="draft-banner">これは下書きです。公開サイトには表示されません。</p>
       )
     }
+    <ReaderControls id={story.id} />
     <header class="story-header">
       {
         story.data.series && story.data.episode && seriesHref && (
@@ -105,8 +115,10 @@ const seriesHref = story.data.series ? seriesPath(story.data.series) : undefined
           </ul>
         )
       }
+      <ShareBar title={story.data.title} url={shareUrl} />
       <a class="back-link" href={withBase('/stories/')}>作品一覧へ戻る</a>
     </footer>
+    <RelatedStories suggestion={suggestion} related={related} />
     <StoryDiscussion storyId={story.id} />
   </article>
 </BaseLayout>

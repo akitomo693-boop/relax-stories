@@ -3,10 +3,22 @@ import AffiliateBox from '../components/AffiliateBox.astro';
 import StoryList from '../components/StoryList.astro';
 import { siteConfig } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { withBase } from '../lib/paths';
-import { getPublishedStories } from '../lib/stories';
+import { genrePath, seriesPath, storiesQuery, tagPath, withBase } from '../lib/paths';
+import {
+  collectGenres,
+  collectTags,
+  getPublishedStories,
+  groupSeries,
+  isFresh,
+  latestEpisodeDate,
+} from '../lib/stories';
 
-const stories = (await getPublishedStories()).slice(0, 6);
+const stories = await getPublishedStories();
+const latest = stories.slice(0, 4);
+const featured = stories.filter((story) => story.data.featured);
+const series = groupSeries(stories);
+const genres = collectGenres(stories);
+const tags = collectTags(stories);
 ---
 
 <BaseLayout title={siteConfig.name} description={siteConfig.description} fullTitle showGenres>
@@ -14,14 +26,116 @@ const stories = (await getPublishedStories()).slice(0, 6);
     <p class="eyebrow">{siteConfig.tagline}</p>
     <h1>{siteConfig.name}</h1>
     <p class="lead">{siteConfig.description}</p>
-    <p class="note">新しい作品から順に並んでいます。</p>
+    <p class="note">
+      更新は <a href={withBase('/rss.xml')}>RSS</a> でも受け取れます。読みかけは、このブラウザに残ります。
+    </p>
   </section>
-  <section aria-labelledby="latest-heading">
+
+  <section class="continue" data-continue hidden>
+    <p class="eyebrow">続きから読む</p>
+    <a data-continue-link href={withBase('/stories/')}>
+      <strong data-continue-title></strong>
+      <span>前回の場所から</span>
+    </a>
+  </section>
+
+  <section class="home-block" aria-labelledby="latest-heading">
     <div class="section-head">
-      <h2 id="latest-heading">あたらしい作品</h2>
+      <h2 id="latest-heading">新着</h2>
       <a href={withBase('/stories/')}>すべて見る</a>
     </div>
-    <StoryList stories={stories} />
+    <StoryList stories={latest} />
   </section>
+
+  {
+    featured.length > 0 && (
+      <section class="home-block" aria-labelledby="featured-heading">
+        <div class="section-head">
+          <h2 id="featured-heading">おすすめ</h2>
+        </div>
+        <StoryList stories={featured} />
+      </section>
+    )
+  }
+
+  {
+    series.length > 0 && (
+      <section class="home-block" aria-labelledby="series-heading">
+        <div class="section-head">
+          <h2 id="series-heading">連載</h2>
+        </div>
+        <ul class="entry-list">
+          {series.map((group) => {
+            const latestEpisode = [...group.episodes].sort(
+              (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+            )[0];
+            return (
+              <li>
+                <a href={seriesPath(group.name)}>
+                  <span class="entry-kicker">
+                    全{group.episodes.length}話
+                    {isFresh(latestEpisodeDate(group.episodes)) && <span class="badge">更新</span>}
+                  </span>
+                  <strong>{group.name}</strong>
+                  <span>
+                    最新は第{latestEpisode.data.episode}話 {latestEpisode.data.title}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    genres.length > 0 && (
+      <section class="home-block" aria-labelledby="genre-entry-heading">
+        <div class="section-head">
+          <h2 id="genre-entry-heading">ジャンルから</h2>
+        </div>
+        <ul class="chip-row">
+          {genres.map((item) => (
+            <li>
+              <a href={genrePath(item.genre)}>
+                {item.genre}
+                <span>{item.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="home-block" aria-labelledby="time-heading">
+    <div class="section-head">
+      <h2 id="time-heading">読了時間で選ぶ</h2>
+    </div>
+    <ul class="chip-row">
+      <li><a href={storiesQuery({ time: '5' })}>5分以内</a></li>
+      <li><a href={storiesQuery({ time: '10' })}>10分以内</a></li>
+      <li><a href={storiesQuery({ time: 'long' })}>じっくり</a></li>
+    </ul>
+  </section>
+
+  {
+    tags.length > 0 && (
+      <section class="home-block" aria-labelledby="mood-heading">
+        <div class="section-head">
+          <h2 id="mood-heading">気分・シーンで選ぶ</h2>
+        </div>
+        <ul class="chip-row">
+          {tags.map((item) => (
+            <li>
+              <a href={tagPath(item.tag)}>{item.tag}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
   <AffiliateBox />
 </BaseLayout>

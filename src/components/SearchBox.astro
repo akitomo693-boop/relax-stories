@@ -62,10 +62,41 @@ const indexUrl = `${import.meta.env.BASE_URL}search-index.json`;
       list.replaceChildren(item);
     };
 
-    const showResults = (items) => {
+    const suggest = (items) => {
+      const counts = new Map();
+      for (const item of items) {
+        for (const tag of item.tags) counts.set(`tag:${tag}`, (counts.get(`tag:${tag}`) ?? 0) + 1);
+        for (const genre of String(item.genre ?? '').split(' · ').filter(Boolean)) {
+          counts.set(`genre:${genre}`, (counts.get(`genre:${genre}`) ?? 0) + 1);
+        }
+      }
+      return [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([key]) => {
+          const [kind, label] = key.split(':');
+          const folder = kind === 'genre' ? 'genres' : 'tags';
+          return { label, href: `${indexUrl.replace(/search-index\.json$/, '')}${folder}/${encodeURIComponent(label)}/` };
+        });
+    };
+
+    const showResults = (items, all) => {
       list.replaceChildren();
       if (items.length === 0) {
-        showMessage('見つかりませんでした');
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        const note = document.createElement('li');
+        note.className = 'search-empty';
+        note.textContent = '見つかりませんでした。タグやジャンルから探せます。';
+        list.append(note);
+        for (const hint of suggest(all)) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = hint.href;
+          link.textContent = hint.label;
+          li.append(link);
+          list.append(li);
+        }
         return;
       }
       list.hidden = false;
@@ -98,7 +129,7 @@ const indexUrl = `${import.meta.env.BASE_URL}search-index.json`;
         const matched = items
           .filter((item) => terms.every((term) => item.haystack.includes(term)))
           .slice(0, 8);
-        showResults(matched);
+        showResults(matched, items);
       } catch {
         showMessage('検索データを読み込めませんでした');
       }

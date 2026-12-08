@@ -1,0 +1,120 @@
+---
+import { collectGenres, collectTags, type Story } from '../lib/stories';
+
+interface Props {
+  stories: Story[];
+}
+
+const { stories } = Astro.props;
+const genres = collectGenres(stories);
+const tags = collectTags(stories);
+---
+
+<form class="filter-bar" data-story-filters>
+  <label>
+    ジャンル
+    <select name="genre">
+      <option value="">すべて</option>
+      {genres.map((item) => <option value={item.genre}>{item.genre}</option>)}
+    </select>
+  </label>
+  <label>
+    タグ
+    <select name="tag">
+      <option value="">すべて</option>
+      {tags.map((item) => <option value={item.tag}>{item.tag}</option>)}
+    </select>
+  </label>
+  <label>
+    読む時間
+    <select name="time">
+      <option value="">指定しない</option>
+      <option value="5">5分以内</option>
+      <option value="10">10分以内</option>
+      <option value="long">じっくり（11分以上）</option>
+    </select>
+  </label>
+  <label>
+    並び
+    <select name="sort">
+      <option value="new">新しい順</option>
+      <option value="short">短い順</option>
+    </select>
+  </label>
+</form>
+<p class="empty" data-filter-empty hidden>この条件の作品はありません。</p>
+
+<script>
+  const form = document.querySelector('[data-story-filters]');
+  const list = document.querySelector('[data-filter-list]');
+  const empty = document.querySelector('[data-filter-empty]');
+  if (
+    form instanceof HTMLFormElement &&
+    list instanceof HTMLElement &&
+    empty instanceof HTMLElement
+  ) {
+    const items = [...list.querySelectorAll<HTMLElement>(':scope > li')];
+    const genreField = form.elements.namedItem('genre');
+    const tagField = form.elements.namedItem('tag');
+    const timeField = form.elements.namedItem('time');
+    const sortField = form.elements.namedItem('sort');
+
+    const valueOf = (field: Element | RadioNodeList | null) =>
+      field instanceof HTMLSelectElement ? field.value : '';
+
+    const apply = (writeUrl: boolean) => {
+      const genre = valueOf(genreField);
+      const tag = valueOf(tagField);
+      const time = valueOf(timeField);
+      const sort = valueOf(sortField) || 'new';
+      const visible = items.filter((item) => {
+        const genres = (item.dataset.genres ?? '').split('|').filter(Boolean);
+        const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
+        const minutes = Number(item.dataset.minutes ?? '0');
+        if (genre && !genres.includes(genre)) return false;
+        if (tag && !tags.includes(tag)) return false;
+        if (time === '5' && minutes > 5) return false;
+        if (time === '10' && minutes > 10) return false;
+        if (time === 'long' && minutes < 11) return false;
+        return true;
+      });
+      visible.sort((a, b) => {
+        if (sort === 'short') {
+          const delta = Number(a.dataset.minutes ?? '0') - Number(b.dataset.minutes ?? '0');
+          if (delta !== 0) return delta;
+        }
+        return Number(b.dataset.stamp ?? '0') - Number(a.dataset.stamp ?? '0');
+      });
+      const hidden = items.filter((item) => !visible.includes(item));
+      for (const item of hidden) item.hidden = true;
+      for (const item of visible) item.hidden = false;
+      for (const item of [...visible, ...hidden]) list.append(item);
+      empty.hidden = visible.length > 0;
+      if (!writeUrl) return;
+      const params = new URLSearchParams();
+      if (genre) params.set('genre', genre);
+      if (tag) params.set('tag', tag);
+      if (time) params.set('time', time);
+      if (sort === 'short') params.set('sort', 'short');
+      const query = params.toString();
+      const next = query ? `${location.pathname}?${query}` : location.pathname;
+      history.replaceState(null, '', next);
+    };
+
+    const params = new URLSearchParams(location.search);
+    if (genreField instanceof HTMLSelectElement && params.get('genre')) {
+      genreField.value = params.get('genre') ?? '';
+    }
+    if (tagField instanceof HTMLSelectElement && params.get('tag')) {
+      tagField.value = params.get('tag') ?? '';
+    }
+    if (timeField instanceof HTMLSelectElement && params.get('time')) {
+      timeField.value = params.get('time') ?? '';
+    }
+    if (sortField instanceof HTMLSelectElement && params.get('sort') === 'short') {
+      sortField.value = 'short';
+    }
+    apply(false);
+    form.addEventListener('change', () => apply(true));
+  }
+</script>

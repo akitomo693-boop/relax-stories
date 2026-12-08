@@ -12,6 +12,7 @@ const { showGenres = false } = Astro.props;
 
 const home = withBase('/');
 const stories = withBase('/stories/');
+const saved = withBase('/favorites/');
 const linkIndex = withBase('/links/');
 const board = withBase('/board/');
 const about = withBase('/about/');
@@ -27,6 +28,7 @@ const links = [
       current.startsWith(withBase('/genres/')) ||
       current.startsWith(withBase('/series/')),
   },
+  { href: saved, label: 'お気に入り', current: current === saved },
   { href: linkIndex, label: 'リンク集', current: current.startsWith(linkIndex) },
   { href: board, label: '掲示板', current: current === board },
   { href: about, label: '文庫について', current: current === about },

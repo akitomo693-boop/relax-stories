@@ -1,0 +1,46 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="progress" aria-hidden="true"><span data-progress-bar></span></div>
+<div class="reader-bar" data-reader>
+  <button type="button" data-reader-toggle aria-expanded="false" aria-controls="reader-panel">
+    読み方
+  </button>
+  <button type="button" class="fav-button" data-favorite={id} aria-pressed="false">お気に入り</button>
+  <div id="reader-panel" class="reader-panel" hidden>
+    <div role="group" aria-label="文字の大きさ">
+      <span>大きさ</span>
+      <button type="button" data-reader-size="sm">小</button>
+      <button type="button" data-reader-size="md" aria-pressed="true">中</button>
+      <button type="button" data-reader-size="lg">大</button>
+    </div>
+    <div role="group" aria-label="行間">
+      <span>行間</span>
+      <button type="button" data-reader-leading="tight">せまめ</button>
+      <button type="button" data-reader-leading="relaxed" aria-pressed="true">ふつう</button>
+      <button type="button" data-reader-leading="loose">ひろめ</button>
+    </div>
+    <div role="group" aria-label="書体">
+      <span>書体</span>
+      <button type="button" data-reader-face="mincho" aria-pressed="true">明朝</button>
+      <button type="button" data-reader-face="gothic">ゴシック</button>
+    </div>
+    <div role="group" aria-label="画面の色">
+      <span>色</span>
+      <button type="button" data-reader-theme="system" aria-pressed="true">自動</button>
+      <button type="button" data-reader-theme="light">明</button>
+      <button type="button" data-reader-theme="sepia">セピア</button>
+      <button type="button" data-reader-theme="dark">暗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountReader } from '../scripts/reader';
+  mountReader();
+</script>

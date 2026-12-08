@@ -6,6 +6,12 @@ export function withBase(path: string): string {
   return `${base}${prefixed}`;
 }
 
+export function storiesQuery(params: Record<string, string>): string {
+  const query = new URLSearchParams(params).toString();
+  const path = withBase('/stories/');
+  return query ? `${path}?${query}` : path;
+}
+
 export function storyPath(id: string): string {
   return withBase(`/stories/${id}/`);
 }

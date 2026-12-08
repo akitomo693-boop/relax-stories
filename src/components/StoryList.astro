@@ -3,13 +3,14 @@ import { communityConfig } from '../lib/community';
 import { formatDate, formatIsoDate } from '../lib/dates';
 import { genrePath, seriesPath, storyPath, tagPath } from '../lib/paths';
 import { readingMinutes } from '../lib/reading-time';
-import type { Story } from '../lib/stories';
+import { isFresh, storyGenres, type Story } from '../lib/stories';
 
 interface Props {
   stories: Story[];
+  filterable?: boolean;
 }
 
-const { stories } = Astro.props;
+const { stories, filterable = false } = Astro.props;
 const community = communityConfig();
 ---
 
@@ -29,23 +30,37 @@ const community = communityConfig();
         <button type="button" data-sort="rating">評価順</button>
       </div>
     )}
-    <ul class="story-list">
+    <ul class="story-list" data-filter-list={filterable ? true : undefined}>
       {stories.map((story) => {
         const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
+        const genres = storyGenres(story);
         return (
-          <li data-story-id={story.id}>
+          <li
+            data-story-id={story.id}
+            data-minutes={minutes}
+            data-genres={genres.join('|')}
+            data-tags={story.data.tags.join('|')}
+            data-stamp={story.data.date.getTime()}
+          >
             <article class="story-card">
               <p class="meta">
                 <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
-                {story.data.genre?.map((genre) => (
+                {genres.map((genre) => (
                   <a href={genrePath(genre)}>{genre}</a>
                 ))}
                 <span>読了の目安 {minutes}分</span>
+                {isFresh(story.data.date) && <span class="badge">新しい</span>}
+                <span class="badge" data-read-mark hidden>読んだ</span>
                 {story.data.draft && <span>下書き</span>}
               </p>
-              <h2>
-                <a href={storyPath(story.id)}>{story.data.title}</a>
-              </h2>
+              <div class="card-head">
+                <h2>
+                  <a href={storyPath(story.id)}>{story.data.title}</a>
+                </h2>
+                <button type="button" class="fav-button" data-favorite={story.id} aria-pressed="false">
+                  お気に入り
+                </button>
+              </div>
               {story.data.series && story.data.episode && (
                 <p class="series-label">
                   <a href={seriesPath(story.data.series)}>{story.data.series}</a>

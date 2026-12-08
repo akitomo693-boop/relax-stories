@@ -26,6 +26,8 @@ const image = new URL(`${import.meta.env.BASE_URL}og.png`, origin);
 const rss = new URL(`${import.meta.env.BASE_URL}rss.xml`, origin);
 const sitemap = new URL(`${import.meta.env.BASE_URL}sitemap-index.xml`, origin);
 const favicon = `${import.meta.env.BASE_URL}favicon.svg`;
+const manifest = `${import.meta.env.BASE_URL}manifest.webmanifest`;
+const appleIcon = `${import.meta.env.BASE_URL}icons/icon-192.png`;
 
 const jsonLd =
   ogType === 'article'
@@ -60,6 +62,9 @@ const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonical.href} />
 <link rel="icon" href={favicon} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={appleIcon} />
+<link rel="manifest" href={manifest} />
+<meta name="apple-mobile-web-app-title" content={siteConfig.name} />
 <link rel="alternate" type="application/rss+xml" title={siteConfig.name} href={rss.href} />
 <link rel="sitemap" href={sitemap.href} />
 <meta property="og:site_name" content={siteConfig.name} />

@@ -42,6 +42,9 @@ const stories = defineCollection({
         .int('readingTime は整数にしてください。')
         .positive('readingTime は 1 以上にしてください。')
         .optional(),
+      featured: z
+        .boolean({ error: 'featured は true か false にしてください。' })
+        .default(false),
       draft: z.boolean({ error: 'draft は true か false にしてください。' }).default(false),
     })
     .superRefine((data, ctx) => {
