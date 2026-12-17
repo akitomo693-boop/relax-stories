@@ -25,6 +25,14 @@ interface LibraryItem {
 
 const libraryUrl = `${import.meta.env.BASE_URL}library.json`;
 
+const COVER_HUES = [215, 168, 38, 345, 268, 195, 18];
+
+function coverSeed(key: string): { hue: number; pattern: number } {
+  let hash = 5381;
+  for (const char of key) hash = ((hash << 5) + hash + (char.codePointAt(0) ?? 0)) >>> 0;
+  return { hue: COVER_HUES[hash % COVER_HUES.length], pattern: (hash >>> 8) % 5 };
+}
+
 function emptyShelf(): Shelf {
   return { favorites: [], seen: {}, progress: {} };
 }
@@ -97,9 +105,24 @@ function card(item: LibraryItem, mode: 'favorite' | 'seen'): HTMLLIElement {
   li.dataset.storyId = item.id;
   const article = document.createElement('article');
   article.className = 'story-card';
+  const seed = coverSeed(item.id);
+  const cover = document.createElement('a');
+  cover.className = 'cover';
+  cover.href = item.url;
+  cover.tabIndex = -1;
+  cover.setAttribute('aria-hidden', 'true');
+  cover.dataset.p = String(seed.pattern);
+  cover.style.setProperty('--h', String(seed.hue));
+  const initial = document.createElement('span');
+  initial.className = 'cover-initial';
+  initial.textContent = [...item.title][0] ?? '';
+  const mark = document.createElement('span');
+  mark.className = 'cover-mark';
+  mark.textContent = item.series && item.episode ? `第${item.episode}話` : (item.genres[0] ?? '');
+  cover.append(initial, mark);
   const meta = document.createElement('p');
   meta.className = 'meta';
-  const date = document.createElement('span');
+  const date = document.createElement('time');
   date.textContent = item.dateLabel;
   meta.append(date);
   for (const genre of item.genres) {
@@ -108,7 +131,7 @@ function card(item: LibraryItem, mode: 'favorite' | 'seen'): HTMLLIElement {
     meta.append(span);
   }
   const minutes = document.createElement('span');
-  minutes.textContent = `読了の目安 ${item.minutes}分`;
+  minutes.textContent = `約${item.minutes}分`;
   meta.append(minutes);
   const head = document.createElement('div');
   head.className = 'card-head';
@@ -128,7 +151,7 @@ function card(item: LibraryItem, mode: 'favorite' | 'seen'): HTMLLIElement {
   const summary = document.createElement('p');
   summary.className = 'summary';
   summary.textContent = item.description;
-  article.append(meta, head, summary);
+  article.append(cover, meta, head, summary);
   if (item.series && item.episode) {
     const series = document.createElement('p');
     series.className = 'series-label';

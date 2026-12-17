@@ -90,43 +90,10 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  background:
-    radial-gradient(920px 440px at 0% -8%, rgba(255, 248, 236, 0.95), transparent 56%),
-    radial-gradient(680px 380px at 100% 0%, rgba(190, 212, 198, 0.5), transparent 52%),
-    var(--bg);
+  background: var(--bg);
   font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.75;
-}
-
-html[data-theme='light'] body {
-  background:
-    radial-gradient(920px 440px at 0% -8%, rgba(255, 248, 236, 0.95), transparent 56%),
-    radial-gradient(680px 380px at 100% 0%, rgba(190, 212, 198, 0.5), transparent 52%),
-    var(--bg);
-}
-
-html[data-theme='sepia'] body {
-  background:
-    radial-gradient(920px 440px at 0% -8%, rgba(255, 244, 220, 0.95), transparent 56%),
-    radial-gradient(680px 380px at 100% 0%, rgba(214, 176, 130, 0.38), transparent 52%),
-    var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']):not([data-theme='sepia']) body {
-    background:
-      radial-gradient(820px 380px at 0% -10%, rgba(80, 110, 96, 0.28), transparent 55%),
-      radial-gradient(640px 320px at 100% 0%, rgba(110, 84, 58, 0.2), transparent 50%),
-      var(--bg);
-  }
-}
-
-html[data-theme='dark'] body {
-  background:
-    radial-gradient(820px 380px at 0% -10%, rgba(80, 110, 96, 0.28), transparent 55%),
-    radial-gradient(640px 320px at 100% 0%, rgba(110, 84, 58, 0.2), transparent 50%),
-    var(--bg);
 }
 
 img {

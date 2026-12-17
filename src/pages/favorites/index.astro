@@ -9,19 +9,19 @@ const description = `このブラウザに保存した、${siteConfig.name}の�
 <BaseLayout title="お気に入り" description={description}>
   <h1 class="page-title">お気に入り</h1>
   <p class="page-intro">
-    このブラウザの中だけに保存します。サーバーへは送られません。別の端末や、サイトデータの消去では消えます。
+    この端末のブラウザにだけ残ります。
   </p>
   <div data-favorites-page>
     <section class="home-block" aria-labelledby="saved-heading">
       <h2 id="saved-heading">とっておく</h2>
       <p data-fav-empty>
-        まだありません。作品の「お気に入り」を押すと、ここにたまります。
+        まだありません。
       </p>
       <ul class="story-list" data-fav-list></ul>
     </section>
     <section class="home-block" aria-labelledby="seen-heading">
       <h2 id="seen-heading">読んだ作品</h2>
-      <p data-seen-empty>作品を3分の1ほど読むと、ここに残ります。</p>
+      <p data-seen-empty>まだありません。</p>
       <ul class="story-list" data-seen-list></ul>
     </section>
   </div>

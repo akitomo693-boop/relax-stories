@@ -67,7 +67,7 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteOrigin
             <a href={genrePath(genre)}>{genre}</a>
           ))
         }
-        <span>読了の目安 {minutes}分</span>
+        <span>約{minutes}分</span>
       </p>
       <p class="dek">{story.data.description}</p>
       <RatingSlot type="story" id={story.id} />

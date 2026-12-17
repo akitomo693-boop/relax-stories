@@ -1,5 +1,6 @@
 ---
 import { communityConfig } from '../lib/community';
+import { coverSeed } from '../lib/cover';
 import { formatDate, formatIsoDate } from '../lib/dates';
 import { genrePath, seriesPath, storyPath, tagPath } from '../lib/paths';
 import { readingMinutes } from '../lib/reading-time';
@@ -34,8 +35,11 @@ const community = communityConfig();
       {stories.map((story) => {
         const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
         const genres = storyGenres(story);
+        const cover = coverSeed(story.id);
+        const mark = story.data.series && story.data.episode ? `第${story.data.episode}話` : (genres[0] ?? '');
         return (
           <li
+            data-featured={story.data.featured ? true : undefined}
             data-story-id={story.id}
             data-minutes={minutes}
             data-genres={genres.join('|')}
@@ -43,12 +47,24 @@ const community = communityConfig();
             data-stamp={story.data.date.getTime()}
           >
             <article class="story-card">
+              <a
+                class="cover"
+                href={storyPath(story.id)}
+                tabindex="-1"
+                aria-hidden="true"
+                data-p={cover.pattern}
+                style={`--h:${cover.hue}`}
+              >
+                <span class="cover-initial">{[...story.data.title][0]}</span>
+                <span class="cover-mark">{mark}</span>
+              </a>
               <p class="meta">
                 <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
                 {genres.map((genre) => (
                   <a href={genrePath(genre)}>{genre}</a>
                 ))}
-                <span>読了の目安 {minutes}分</span>
+                <span>約{minutes}分</span>
+                {story.data.featured && <span class="pick">おすすめ</span>}
                 {isFresh(story.data.date) && <span class="badge">新しい</span>}
                 <span class="badge" data-read-mark hidden>読んだ</span>
                 {story.data.draft && <span>下書き</span>}
@@ -69,15 +85,6 @@ const community = communityConfig();
               )}
               <p class="summary">{story.data.description}</p>
               {community.ready && <div class="rating-slot" />}
-              {story.data.tags.length > 0 && (
-                <ul class="tags">
-                  {story.data.tags.map((tag) => (
-                    <li>
-                      <a href={tagPath(tag)}>{tag}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </article>
           </li>
         );

@@ -1,7 +1,6 @@
 ---
 import StoryFilters from '../../components/StoryFilters.astro';
 import StoryList from '../../components/StoryList.astro';
-import TagFilter from '../../components/TagFilter.astro';
 import { siteConfig } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { seriesPath } from '../../lib/paths';
@@ -14,9 +13,8 @@ const description = `${siteConfig.name}に掲載している短編と連載の�
 
 <BaseLayout title="作品一覧" description={description} showGenres>
   <h1 class="page-title">作品一覧</h1>
-  <p class="page-intro">ジャンル、タグ、読む時間を組み合わせて絞れます。並びは新しい順か、短い順です。</p>
+  <p class="page-intro">全{stories.length}編</p>
   <StoryFilters stories={stories} />
-  <TagFilter />
   {
     series.length > 0 && (
       <section class="catalog-block" aria-labelledby="series-heading">
