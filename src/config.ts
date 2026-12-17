@@ -4,6 +4,7 @@
  * - name / tagline / description / author … サイト名と紹介文
  * - siteOrigin / base … 公開先の URL。GitHub Pages のアドレスが変わったときだけ触ります
  * - affiliate … 広告・アフィリエイト。enabled が false のあいだは、ページに何も出ません
+ * - analytics … アクセス解析。トークンが空のあいだは、計測のプログラムを出しません
  */
 
 export const siteConfig = {
@@ -62,6 +63,41 @@ export const affiliate = {
     //   linkLabel: '見てみる',
     // },
   ] as AffiliateItem[],
+};
+
+/**
+ * アクセス解析（Cloudflare Web Analytics）です。
+ * トークンが空のあいだは、計測のプログラムを読み込みません。
+ * 手順は README の「アクセス解析を有効にする」です。
+ *
+ * トークンは次のどちらかで渡します。
+ * - 下の空文字に直接書く（こちらを優先します）
+ * - 空のまま、環境変数 PUBLIC_CF_BEACON_TOKEN を渡す
+ */
+const cloudflareBeaconTokenFromFile = '';
+
+function readCloudflareBeaconToken(): string {
+  const fromFile = cloudflareBeaconTokenFromFile.trim();
+  if (fromFile !== '') return fromFile;
+
+  // ファイルが空のときのフォールバックです。未設定なら空文字（オフ）のままです。
+  const fromMeta = (import.meta.env && import.meta.env.PUBLIC_CF_BEACON_TOKEN) ?? '';
+  if (typeof fromMeta === 'string' && fromMeta.trim() !== '') return fromMeta.trim();
+
+  const fromProcess =
+    (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+      ?.PUBLIC_CF_BEACON_TOKEN ?? '';
+  return fromProcess.trim();
+}
+
+export const analytics = {
+  /**
+   * 計測に使うトークンです。空文字のときはオフです。
+   * ページを書き出すときに読みます。公開前に空文字で確定させないためです。
+   */
+  get cloudflareBeaconToken(): string {
+    return readCloudflareBeaconToken();
+  },
 };
 
 /**

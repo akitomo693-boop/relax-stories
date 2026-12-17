@@ -1,8 +1,9 @@
 ---
-import { affiliate, siteConfig } from '../config';
+import { affiliate, analytics, siteConfig } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const description = `${siteConfig.name}のプライバシーポリシーと広告についての方針です。`;
+const cfBeaconToken = analytics.cloudflareBeaconToken;
 
 /*
   参加したサービスが増えたら、下の「広告ポリシー」に名前を足してください。
@@ -10,7 +11,7 @@ const description = `${siteConfig.name}のプライバシーポリシーと広�
   Amazonアソシエイトの定型文は、src/config.ts の amazonAssociate を true にしたときだけ出ます。
   各サービスの公式プライバシーポリシーURLは、掲載前に公式ページで確認してから、
   「Cookie とアクセス解析について」にリンクを足してください。
-  アクセス解析を入れるときも、サービス名と目的をその節に追記します。
+  アクセス解析の文面は、cloudflareBeaconToken が空かどうかで自動的に切り替わります。
 */
 ---
 
@@ -65,9 +66,17 @@ const description = `${siteConfig.name}のプライバシーポリシーと広�
     </p>
 
     <h2>Cookie とアクセス解析について</h2>
-    <p>
-      当サイト自身は、広告配信やアクセス解析のための Cookie を使用していません。
-    </p>
+    {
+      cfBeaconToken !== '' ? (
+        <p>
+          当サイトはアクセス状況の把握のため、Cloudflare Web Analytics を使用しています（Cookie を使用しない仕組みで、個人を特定する情報は収集しません）。
+        </p>
+      ) : (
+        <p>
+          当サイト自身は、広告配信やアクセス解析のための Cookie を使用していません。
+        </p>
+      )
+    }
     <p>
       アフィリエイトリンクをクリックして移動した先のサービスや、リンクを提供する事業者は、成果を計測するために Cookie などの技術を使うことがあります。これにより、どのリンクから訪問したか、購入や申し込みがあったかが記録されることがあります。これらの情報の取り扱いは、各サービスのプライバシーポリシーによります。
     </p>
