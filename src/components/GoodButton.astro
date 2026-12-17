@@ -1,0 +1,15 @@
+---
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="story-good">
+  <button type="button" class="good-button" data-good-button={id} aria-pressed="false">
+    グッド
+    <span data-good-for={id}>0</span>
+  </button>
+  <span class="good-status" data-good-status role="status"></span>
+</div>

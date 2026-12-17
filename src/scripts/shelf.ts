@@ -1,3 +1,5 @@
+import { paintGoods } from './goods';
+
 const KEY = 'yasuragi-shelf';
 
 interface Progress {
@@ -133,6 +135,11 @@ function card(item: LibraryItem, mode: 'favorite' | 'seen'): HTMLLIElement {
   const minutes = document.createElement('span');
   minutes.textContent = `約${item.minutes}分`;
   meta.append(minutes);
+  const good = document.createElement('span');
+  good.className = 'good-count';
+  good.dataset.goodFor = item.id;
+  good.textContent = '👍 0';
+  meta.append(good);
   const head = document.createElement('div');
   head.className = 'card-head';
   const heading = document.createElement('h2');
@@ -198,6 +205,7 @@ async function renderFavoritesPage(shelf = readShelf()): Promise<void> {
   }
   if (seenEmpty) seenEmpty.hidden = seenList.childElementCount > 0;
   paintCards(shelf);
+  paintGoods();
 }
 
 async function renderContinue(shelf: Shelf): Promise<void> {

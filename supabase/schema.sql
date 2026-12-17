@@ -69,6 +69,7 @@ create index if not exists replies_thread_idx on public.replies (thread_id, crea
 create index if not exists story_comments_story_idx on public.story_comments (story_id, created_at);
 create index if not exists post_log_ip_idx on public.post_log (ip_hash, created_at desc);
 create index if not exists votes_target_idx on public.votes (target_type, target_id);
+create index if not exists votes_good_recent_idx on public.votes (target_type, target_id, updated_at desc) where value = 1;
 create index if not exists votes_ip_idx on public.votes (target_type, target_id, ip_hash);
 create index if not exists vote_log_ip_idx on public.vote_log (ip_hash, created_at desc);
 
@@ -111,13 +112,17 @@ select
   (select count(*)::int from public.votes v where v.target_type = 'story_comment' and v.target_id = c.id::text and v.value = -1) as bad_count
 from public.story_comments c;
 
+-- good_count はグッドの総数です。人気順に使います。
+-- good_count_24h は直近1日（24時間）のグッド数です。ピックアップに使います。
+-- すでにこのビューを作っている場合も、この定義を実行し直してください。
 create or replace view public.vote_counts_public
 with (security_invoker = false) as
 select
   target_type,
   target_id,
   count(*) filter (where value = 1)::int as good_count,
-  count(*) filter (where value = -1)::int as bad_count
+  count(*) filter (where value = -1)::int as bad_count,
+  count(*) filter (where value = 1 and updated_at >= now() - interval '24 hours')::int as good_count_24h
 from public.votes
 group by target_type, target_id;
 

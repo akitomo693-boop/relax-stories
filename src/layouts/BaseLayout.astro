@@ -6,6 +6,9 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import GenreNav from '../components/GenreNav.astro';
 import Header from '../components/Header.astro';
+import { communityConfig } from '../lib/community';
+
+const community = communityConfig();
 
 interface Props {
   title: string;
@@ -41,7 +44,10 @@ const { showGenres = false, ...head } = Astro.props;
     </script>
     <BaseHead {...head} />
   </head>
-  <body>
+  <body
+    data-goods-url={community.ready ? community.supabaseUrl : undefined}
+    data-goods-key={community.ready ? community.supabaseAnonKey : undefined}
+  >
     <a class="skip" href="#main">本文へスキップ</a>
     <Header showGenres={showGenres} />
     <main id="main">
@@ -62,7 +68,9 @@ const { showGenres = false, ...head } = Astro.props;
     </main>
     <Footer />
     <script>
+      import { mountGoods } from '../scripts/goods';
       import { mountShelf } from '../scripts/shelf';
+      mountGoods();
       mountShelf();
     </script>
   </body>

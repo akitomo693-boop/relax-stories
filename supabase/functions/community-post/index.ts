@@ -65,14 +65,21 @@ async function countSince(table: string, ipHash: string, since: string): Promise
   return Array.isArray(rows) ? rows.length : 0;
 }
 
-async function voteCounts(targetType: string, targetId: string): Promise<{ good: number; bad: number }> {
+async function voteCounts(
+  targetType: string,
+  targetId: string,
+): Promise<{ good: number; bad: number; good24h: number }> {
   const response = await rest(
-    `vote_counts_public?target_type=eq.${targetType}&target_id=eq.${encodeURIComponent(targetId)}&select=good_count,bad_count&limit=1`,
+    `vote_counts_public?target_type=eq.${targetType}&target_id=eq.${encodeURIComponent(targetId)}&select=good_count,bad_count,good_count_24h&limit=1`,
   );
   if (!response.ok) throw new Error('count lookup failed');
   const rows = await response.json();
   const row = Array.isArray(rows) ? rows[0] : null;
-  return { good: row?.good_count ?? 0, bad: row?.bad_count ?? 0 };
+  return {
+    good: row?.good_count ?? 0,
+    bad: row?.bad_count ?? 0,
+    good24h: row?.good_count_24h ?? 0,
+  };
 }
 
 async function targetExists(targetType: string, targetId: string): Promise<boolean> {
@@ -157,7 +164,13 @@ async function handleVote(req: Request, payload: Record<string, unknown>): Promi
   }
 
   const counts = await voteCounts(vote.targetType, vote.targetId);
-  return json({ ok: true, value: vote.value, good: counts.good, bad: counts.bad });
+  return json({
+    ok: true,
+    value: vote.value,
+    good: counts.good,
+    bad: counts.bad,
+    good24h: counts.good24h,
+  });
 }
 
 Deno.serve(async (req) => {

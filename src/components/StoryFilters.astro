@@ -39,6 +39,7 @@ const tags = collectTags(stories);
     <select name="sort">
       <option value="new">新しい順</option>
       <option value="short">短い順</option>
+      <option value="good">グッドの多い順</option>
     </select>
   </label>
 </form>
@@ -83,6 +84,10 @@ const tags = collectTags(stories);
           const delta = Number(a.dataset.minutes ?? '0') - Number(b.dataset.minutes ?? '0');
           if (delta !== 0) return delta;
         }
+        if (sort === 'good') {
+          const delta = Number(b.dataset.good ?? '0') - Number(a.dataset.good ?? '0');
+          if (delta !== 0) return delta;
+        }
         return Number(b.dataset.stamp ?? '0') - Number(a.dataset.stamp ?? '0');
       });
       const hidden = items.filter((item) => !visible.includes(item));
@@ -95,7 +100,7 @@ const tags = collectTags(stories);
       if (genre) params.set('genre', genre);
       if (tag) params.set('tag', tag);
       if (time) params.set('time', time);
-      if (sort === 'short') params.set('sort', 'short');
+      if (sort === 'short' || sort === 'good') params.set('sort', sort);
       const query = params.toString();
       const next = query ? `${location.pathname}?${query}` : location.pathname;
       history.replaceState(null, '', next);
@@ -111,10 +116,14 @@ const tags = collectTags(stories);
     if (timeField instanceof HTMLSelectElement && params.get('time')) {
       timeField.value = params.get('time') ?? '';
     }
-    if (sortField instanceof HTMLSelectElement && params.get('sort') === 'short') {
-      sortField.value = 'short';
+    if (
+      sortField instanceof HTMLSelectElement &&
+      (params.get('sort') === 'short' || params.get('sort') === 'good')
+    ) {
+      sortField.value = params.get('sort') ?? 'new';
     }
     apply(false);
     form.addEventListener('change', () => apply(true));
+    document.addEventListener('yasuragi-goods', () => apply(false));
   }
 </script>

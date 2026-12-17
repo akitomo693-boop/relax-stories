@@ -445,6 +445,10 @@ a:visited {
   display: none;
 }
 
+.good-count {
+  font-variant-numeric: tabular-nums;
+}
+
 .story-card .summary {
   order: 4;
   display: -webkit-box;
@@ -524,6 +528,97 @@ a:visited {
   .shell {
     grid-template-columns: 12.5rem minmax(0, 46rem);
   }
+}
+
+/* ---------- グッド ---------- */
+.story-good {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: 0.85rem 0 0;
+}
+
+.good-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.15rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.good-button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.good-status:empty {
+  display: none;
+}
+
+.good-status {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+/* ---------- トップのタブ ---------- */
+.home-shelf {
+  margin-top: 1.5rem;
+}
+
+.shelf-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.2rem 1.15rem;
+  margin: 0 0 0.85rem;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shelf-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.shelf-tabs button {
+  flex: none;
+  min-height: 44px;
+  padding: 0.4rem 0.05rem 0.55rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shelf-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.shelf-note {
+  margin: -0.2rem 0 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.shelf-more {
+  margin: 1.15rem 0 0;
+}
+
+.shelf-more a {
+  color: var(--accent-ink);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* 連載（トップ） */

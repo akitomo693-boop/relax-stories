@@ -14,7 +14,6 @@ import {
 } from '../lib/stories';
 
 const stories = await getPublishedStories();
-const latest = stories.slice(0, 6);
 const series = groupSeries(stories);
 const tags = collectTags(stories);
 ---
@@ -34,47 +33,59 @@ const tags = collectTags(stories);
     </a>
   </section>
 
-  <section class="home-block" aria-labelledby="latest-heading">
-    <div class="section-head">
-      <h2 id="latest-heading">新着</h2>
-      <a href={withBase('/stories/')}>すべて見る</a>
+  <section class="home-shelf" data-home-shelf aria-label="作品">
+    <div class="shelf-tabs" role="tablist" aria-label="作品の並び">
+      <button type="button" role="tab" id="shelf-tab-new" data-shelf="new" aria-controls="shelf-stories" aria-selected="true">
+        新着
+      </button>
+      <button type="button" role="tab" id="shelf-tab-popular" data-shelf="popular" aria-controls="shelf-stories" aria-selected="false" tabindex="-1">
+        人気順
+      </button>
+      <button type="button" role="tab" id="shelf-tab-pickup" data-shelf="pickup" aria-controls="shelf-stories" aria-selected="false" tabindex="-1">
+        ピックアップ
+      </button>
+      <button type="button" role="tab" id="shelf-tab-series" data-shelf="series" aria-controls="shelf-series" aria-selected="false" tabindex="-1">
+        連載
+      </button>
     </div>
-    <StoryList stories={latest} />
+    <p class="shelf-note" data-shelf-note hidden>直近1日（24時間）のグッドが多い順です。</p>
+    <div id="shelf-stories" role="tabpanel" aria-labelledby="shelf-tab-new">
+      <StoryList stories={stories} />
+      <p class="shelf-more"><a href={withBase('/stories/')}>すべての作品</a></p>
+    </div>
+    <div id="shelf-series" role="tabpanel" aria-labelledby="shelf-tab-series" hidden>
+      {
+        series.length > 0 ? (
+          <ul class="entry-list">
+            {series.map((group) => {
+              const latestEpisode = [...group.episodes].sort(
+                (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+              )[0];
+              const cover = coverSeed(group.name);
+              return (
+                <li>
+                  <a href={seriesPath(group.name)}>
+                    <span class="cover" data-p={cover.pattern} style={`--h:${cover.hue}`} aria-hidden="true">
+                      <span class="cover-initial">{[...group.name][0]}</span>
+                    </span>
+                    <span class="entry-text">
+                      <strong>{group.name}</strong>
+                      <span>
+                        全{group.episodes.length}話・最新は第{latestEpisode.data.episode}話
+                        {isFresh(latestEpisodeDate(group.episodes)) && <b class="upd">更新</b>}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="empty">連載はまだありません。</p>
+        )
+      }
+    </div>
   </section>
-
-  {
-    series.length > 0 && (
-      <section class="home-block" aria-labelledby="series-heading">
-        <div class="section-head">
-          <h2 id="series-heading">連載</h2>
-        </div>
-        <ul class="entry-list">
-          {series.map((group) => {
-            const latestEpisode = [...group.episodes].sort(
-              (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-            )[0];
-            const cover = coverSeed(group.name);
-            return (
-              <li>
-                <a href={seriesPath(group.name)}>
-                  <span class="cover" data-p={cover.pattern} style={`--h:${cover.hue}`} aria-hidden="true">
-                    <span class="cover-initial">{[...group.name][0]}</span>
-                  </span>
-                  <span class="entry-text">
-                  <strong>{group.name}</strong>
-                  <span>
-                    全{group.episodes.length}話・最新は第{latestEpisode.data.episode}話
-                    {isFresh(latestEpisodeDate(group.episodes)) && <b class="upd">更新</b>}
-                  </span>
-                  </span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    )
-  }
 
   <section class="home-block" aria-labelledby="finder-heading">
     <div class="section-head">
