@@ -912,10 +912,19 @@ html[data-face='gothic'] .dek {
 }
 
 .affiliate-label {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  margin: 0 0 0.65rem;
+}
+
+.affiliate-pr {
+  display: inline-block;
+  padding: 0.12em 0.55em;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
 }
 
 .affiliate-item + .affiliate-item {
