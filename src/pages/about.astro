@@ -3,15 +3,12 @@ import { siteConfig } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/paths';
 
-const description = `${siteConfig.name}について。眠れない夜に読む、短い物語を置いています。`;
+const description = `${siteConfig.name}について。${siteConfig.description}`;
 ---
 
 <BaseLayout title="この文庫について" description={description}>
   <h1 class="page-title">この文庫について</h1>
   <div class="prose">
-    <p>
-      {siteConfig.name}は、眠れない夜や、一日の終わりに読むための短い物語を置いておく場所です。
-    </p>
     <p>
       {siteConfig.description}
     </p>

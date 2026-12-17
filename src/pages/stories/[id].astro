@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import AffiliateBox from '../../components/AffiliateBox.astro';
-import RatingSlot from '../../components/RatingSlot.astro';
+import GoodButton from '../../components/GoodButton.astro';
 import ReaderControls from '../../components/ReaderControls.astro';
 import RelatedStories from '../../components/RelatedStories.astro';
 import ShareBar from '../../components/ShareBar.astro';
@@ -70,7 +70,7 @@ const shareUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteOrigin
         <span>約{minutes}分</span>
       </p>
       <p class="dek">{story.data.description}</p>
-      <RatingSlot type="story" id={story.id} />
+      <GoodButton id={story.id} />
     </header>
     <div class="story-body">
       <Content />

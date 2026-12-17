@@ -2,7 +2,7 @@
   "name": "relax-stories",
   "version": "0.1.0",
   "private": true,
-  "description": "やすらぎ文庫 — 癒しの短編と連載を公開する静的サイト",
+  "description": "やすらぎ文庫 — 耳かき・背中かきのSSと小説を公開する静的サイト",
   "type": "module",
   "scripts": {
     "dev": "astro dev",

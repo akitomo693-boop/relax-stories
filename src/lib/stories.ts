@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { countGenres } from './genres';
+import { tagOrder } from '../config';
+import { compareByPreferredOrder, countGenres } from './genres';
 
 export type Story = CollectionEntry<'stories'>;
 
@@ -128,5 +129,5 @@ export function collectTags(stories: Story[]): { tag: string; count: number }[] 
   }
   return [...counts.entries()]
     .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ja'));
+    .sort((a, b) => compareByPreferredOrder(a.tag, b.tag, tagOrder, a.count, b.count));
 }
