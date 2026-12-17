@@ -1,0 +1,102 @@
+---
+import { communityConfig } from '../lib/community';
+import { coverSeed } from '../lib/cover';
+import { formatDate, formatIsoDate } from '../lib/dates';
+import { genrePath, seriesPath, storyPath, tagPath } from '../lib/paths';
+import { readingMinutes } from '../lib/reading-time';
+import { isFresh, storyGenres, type Story } from '../lib/stories';
+
+interface Props {
+  stories: Story[];
+  filterable?: boolean;
+}
+
+const { stories, filterable = false } = Astro.props;
+const community = communityConfig();
+---
+
+{
+  stories.length === 0 ? (
+    <p class="empty">まだ作品がありません。</p>
+  ) : (
+    <div
+      class="story-catalog"
+      data-supabase-url={community.ready ? community.supabaseUrl : undefined}
+      data-supabase-anon-key={community.ready ? community.supabaseAnonKey : undefined}
+      data-turnstile-site-key={community.ready ? community.turnstileSiteKey : undefined}
+    >
+    {community.ready && (
+      <div class="sort-bar" data-story-sort>
+        <button type="button" data-sort="new" aria-pressed="true">新しい順</button>
+        <button type="button" data-sort="rating">評価順</button>
+      </div>
+    )}
+    <ul class="story-list" data-filter-list={filterable ? true : undefined}>
+      {stories.map((story) => {
+        const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
+        const genres = storyGenres(story);
+        const cover = coverSeed(story.id);
+        const mark = story.data.series && story.data.episode ? `第${story.data.episode}話` : (genres[0] ?? '');
+        return (
+          <li
+            data-featured={story.data.featured ? true : undefined}
+            data-story-id={story.id}
+            data-minutes={minutes}
+            data-genres={genres.join('|')}
+            data-tags={story.data.tags.join('|')}
+            data-stamp={story.data.date.getTime()}
+          >
+            <article class="story-card">
+              <a
+                class="cover"
+                href={storyPath(story.id)}
+                tabindex="-1"
+                aria-hidden="true"
+                data-p={cover.pattern}
+                style={`--h:${cover.hue}`}
+              >
+                <span class="cover-initial">{[...story.data.title][0]}</span>
+                <span class="cover-mark">{mark}</span>
+              </a>
+              <p class="meta">
+                <time datetime={formatIsoDate(story.data.date)}>{formatDate(story.data.date)}</time>
+                {genres.map((genre) => (
+                  <a href={genrePath(genre)}>{genre}</a>
+                ))}
+                <span>約{minutes}分</span>
+                {story.data.featured && <span class="pick">おすすめ</span>}
+                {isFresh(story.data.date) && <span class="badge">新しい</span>}
+                <span class="badge" data-read-mark hidden>読んだ</span>
+                {story.data.draft && <span>下書き</span>}
+              </p>
+              <div class="card-head">
+                <h2>
+                  <a href={storyPath(story.id)}>{story.data.title}</a>
+                </h2>
+                <button type="button" class="fav-button" data-favorite={story.id} aria-pressed="false">
+                  お気に入り
+                </button>
+              </div>
+              {story.data.series && story.data.episode && (
+                <p class="series-label">
+                  <a href={seriesPath(story.data.series)}>{story.data.series}</a>
+                  <span> 第{story.data.episode}話</span>
+                </p>
+              )}
+              <p class="summary">{story.data.description}</p>
+              {community.ready && <div class="rating-slot" />}
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+    </div>
+  )
+}
+
+{community.ready && (
+  <script>
+    import { mountCommunity } from '../scripts/community';
+    mountCommunity();
+  </script>
+)}

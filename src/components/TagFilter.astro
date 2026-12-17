@@ -1,0 +1,29 @@
+---
+import { tagPath, withBase } from '../lib/paths';
+import { collectTags, getPublishedStories } from '../lib/stories';
+
+interface Props {
+  active?: string;
+}
+
+const { active } = Astro.props;
+const tags = collectTags(await getPublishedStories());
+---
+
+<nav aria-label="タグで絞り込む">
+  <ul class="tag-filter">
+    <li>
+      <a href={withBase('/stories/')} aria-current={active ? undefined : 'page'}>すべて</a>
+    </li>
+    {
+      tags.map(({ tag, count }) => (
+        <li>
+          <a href={tagPath(tag)} aria-current={active === tag ? 'page' : undefined}>
+            {tag}
+            <span class="tag-count">{count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

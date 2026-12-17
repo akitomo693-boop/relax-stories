@@ -1,0 +1,39 @@
+---
+import StoryFilters from '../../components/StoryFilters.astro';
+import StoryList from '../../components/StoryList.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { seriesPath } from '../../lib/paths';
+import { getPublishedStories, groupSeries } from '../../lib/stories';
+
+const stories = await getPublishedStories();
+const series = groupSeries(stories);
+const description = `${siteConfig.name}に掲載している短編と連載の一覧です。`;
+---
+
+<BaseLayout title="作品一覧" description={description} showGenres>
+  <h1 class="page-title">作品一覧</h1>
+  <p class="page-intro">全{stories.length}編</p>
+  <StoryFilters stories={stories} />
+  {
+    series.length > 0 && (
+      <section class="catalog-block" aria-labelledby="series-heading">
+        <h2 id="series-heading">連載</h2>
+        <ul class="series-index">
+          {series.map((group) => (
+            <li>
+              <a href={seriesPath(group.name)}>
+                {group.name}
+                <span>全{group.episodes.length}話</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <section class="catalog-block" aria-labelledby="all-stories-heading">
+    <h2 id="all-stories-heading">すべての作品</h2>
+    <StoryList stories={stories} filterable />
+  </section>
+</BaseLayout>

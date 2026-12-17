@@ -1,0 +1,34 @@
+---
+import StoryList from './StoryList.astro';
+import { storyPath } from '../lib/paths';
+import type { Story } from '../lib/stories';
+
+interface Props {
+  suggestion?: { story: Story; reason: string };
+  related: Story[];
+}
+
+const { suggestion, related } = Astro.props;
+---
+
+{
+  suggestion && (
+    <aside class="next-read">
+      <p class="eyebrow">次に読む</p>
+      <h2>
+        <a href={storyPath(suggestion.story.id)}>{suggestion.story.data.title}</a>
+      </h2>
+      <p>{suggestion.reason}</p>
+    </aside>
+  )
+}
+{
+  related.length > 0 && (
+    <section class="home-block" aria-labelledby="related-heading">
+      <div class="section-head">
+        <h2 id="related-heading">近い作品</h2>
+      </div>
+      <StoryList stories={related} />
+    </section>
+  )
+}

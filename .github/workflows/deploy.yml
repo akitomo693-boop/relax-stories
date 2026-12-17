@@ -1,0 +1,37 @@
+# 公式の Astro GitHub Pages ワークフローです。
+# main に入るたびにサイトをビルドし、GitHub Pages へ公開します。
+# 初回だけ、リポジトリの Settings > Pages > Source を GitHub Actions にしてください。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout your repository using git
+        uses: actions/checkout@v7
+      - name: Install, build, and upload your site
+        uses: withastro/action@v6
+        env:
+          # 公開のたびに匿名の利用統計を送らないようにします。
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

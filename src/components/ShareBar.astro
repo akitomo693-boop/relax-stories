@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+const x = new URL('https://twitter.com/intent/tweet');
+x.searchParams.set('text', title);
+x.searchParams.set('url', url);
+const line = new URL('https://social-plugins.line.me/lineit/share');
+line.searchParams.set('url', url);
+---
+
+<div class="share-bar">
+  <p>だれかに教える</p>
+  <a href={x.href} target="_blank" rel="noopener noreferrer">X</a>
+  <a href={line.href} target="_blank" rel="noopener noreferrer">LINE</a>
+  <button type="button" data-copy-link={url}>リンクをコピー</button>
+</div>

@@ -1,0 +1,25 @@
+---
+import { communityConfig } from '../lib/community';
+
+interface Props {
+  type: 'story' | 'thread' | 'reply' | 'story_comment';
+  id: string;
+}
+
+const { type, id } = Astro.props;
+const config = communityConfig();
+---
+
+{
+  config.ready && (
+    <div
+      class="rating-slot"
+      data-rating-slot
+      data-rating-type={type}
+      data-rating-id={id}
+      data-supabase-url={config.supabaseUrl}
+      data-supabase-anon-key={config.supabaseAnonKey}
+      data-turnstile-site-key={config.turnstileSiteKey}
+    />
+  )
+}

@@ -1,0 +1,49 @@
+---
+// 広告・紹介リンクの枠です。
+// affiliate.enabled が false のあいだ、または表示できるリンクがないあいだは、何も出力しません。
+import { affiliate, siteConfig } from '../config';
+import type { AffiliateItem } from '../config';
+
+interface Props {
+  items?: AffiliateItem[];
+}
+
+const source = Astro.props.items ?? affiliate.items;
+const isPlaceholder = (url: string) => !url || /REPLACE_|example\.com/i.test(url);
+
+const items = affiliate.enabled
+  ? source.filter((item) => item.title.trim() && item.text.trim() && !isPlaceholder(item.url.trim()))
+  : [];
+
+const prLabel = affiliate.prLabel.trim() || 'PR';
+const disclosure =
+  affiliate.disclosure.trim() ||
+  'この枠には広告（アフィリエイトリンク）が含まれます。リンク経由で購入されると、当サイトが紹介料を受け取ることがあります。';
+---
+
+{
+  items.length > 0 && (
+    <aside class="affiliate" aria-label="広告・紹介リンク">
+      <p class="affiliate-label">
+        <span class="affiliate-pr">{prLabel}</span>
+      </p>
+      {items.map((item) => (
+        <div class="affiliate-item">
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
+          <p>
+            <a href={item.url} rel="sponsored noopener noreferrer" target="_blank">
+              {item.linkLabel?.trim() || '詳しく見る'}
+            </a>
+          </p>
+        </div>
+      ))}
+      <p class="affiliate-note">{disclosure}</p>
+      {affiliate.amazonAssociate && (
+        <p class="affiliate-note">
+          Amazonのアソシエイトとして、{siteConfig.name}は適格販売により収入を得ています。
+        </p>
+      )}
+    </aside>
+  )
+}

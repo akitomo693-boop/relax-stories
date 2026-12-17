@@ -1,0 +1,28 @@
+---
+import { communityConfig } from '../lib/community';
+
+interface Props {
+  storyId: string;
+}
+
+const { storyId } = Astro.props;
+const config = communityConfig();
+---
+
+{
+  config.ready && (
+    <section class="comments" aria-label="感想" data-community-story data-story-id={storyId} data-supabase-url={config.supabaseUrl} data-supabase-anon-key={config.supabaseAnonKey} data-turnstile-site-key={config.turnstileSiteKey}>
+      <h2>感想</h2>
+      <div class="community-mount" />
+    </section>
+  )
+}
+
+{
+  config.ready && (
+    <script>
+      import { mountCommunity } from '../scripts/community';
+      mountCommunity();
+    </script>
+  )
+}

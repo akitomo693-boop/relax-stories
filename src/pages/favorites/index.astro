@@ -1,0 +1,31 @@
+---
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+
+const description = `このブラウザに保存した、${siteConfig.name}のお気に入りと、読んだ作品です。`;
+---
+
+<BaseLayout title="お気に入り" description={description}>
+  <h1 class="page-title">お気に入り</h1>
+  <p class="page-intro">
+    この端末のブラウザにだけ残ります。
+  </p>
+  <div data-favorites-page>
+    <section class="home-block" aria-labelledby="saved-heading">
+      <h2 id="saved-heading">とっておく</h2>
+      <p data-fav-empty>
+        まだありません。
+      </p>
+      <ul class="story-list" data-fav-list></ul>
+    </section>
+    <section class="home-block" aria-labelledby="seen-heading">
+      <h2 id="seen-heading">読んだ作品</h2>
+      <p data-seen-empty>まだありません。</p>
+      <ul class="story-list" data-seen-list></ul>
+    </section>
+  </div>
+  <p class="link-note">
+    <a href={withBase('/stories/')}>作品一覧へ</a>
+  </p>
+</BaseLayout>

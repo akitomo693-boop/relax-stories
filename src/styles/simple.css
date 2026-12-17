@@ -1,0 +1,280 @@
+/*
+  「シンプルに使いやすく」のための共通の整理です（3案すべてで共通）。
+  - タグのカプセル・バッジ・枠を減らす
+  - お気に入りは星だけにする
+  - スマホのヘッダーを 3 段から 2 段にする
+  見た目の違いは theme-*.css に書いてあります。
+*/
+
+/* ---------- ヘッダー（スマホ） ---------- */
+.site-header .inner {
+  position: relative;
+}
+
+@media (max-width: 61.99rem) {
+  .site-header .inner {
+    gap: 0 1rem;
+    padding: 0.4rem 0 0.5rem;
+  }
+  .site-nav {
+    order: 2;
+    flex: 1 1 100%;
+    margin-left: 0;
+    gap: 0 1.1rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .site-nav a {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* ジャンルと検索を 1 行に並べる */
+  .genre-mobile {
+    position: static;
+    order: 3;
+    flex: 0 0 auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .genre-mobile summary {
+    padding: 0 0.2rem;
+    gap: 0.5rem;
+  }
+  .genre-mobile nav {
+    position: absolute;
+    z-index: 25;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 0.4rem 0.6rem 0.6rem;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+  }
+  .search {
+    position: static;
+    order: 4;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+  .search-results {
+    left: 0;
+    right: 0;
+    top: 100%;
+    width: auto;
+  }
+}
+
+@media (max-width: 30rem) {
+  .site-header .site-nav {
+    gap: 0 0.8rem;
+  }
+  .site-header .site-nav a {
+    font-size: 0.88rem;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- 一覧のカード ---------- */
+.story-card {
+  position: relative;
+}
+
+.story-card .tags {
+  display: none;
+}
+
+.meta a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.meta .badge,
+.meta .pick {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.meta .badge::before,
+.meta .pick::before {
+  content: '';
+}
+
+/* お気に入りは星だけ。説明は aria-label が読み上げます */
+.story-card .fav-button {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  margin: -0.5rem -0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0;
+  color: var(--ink-soft);
+}
+
+.story-card .fav-button::before {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 44px;
+}
+
+.story-card .fav-button[aria-pressed='true'] {
+  background: none;
+  color: var(--accent-ink);
+}
+
+/* ---------- 絞り込み ---------- */
+.filter-bar {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 1.2rem 0 0.2rem;
+}
+
+.filter-bar select {
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ---------- 読み方バー（作品ページ） ---------- */
+.reader-bar {
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.reader-bar > button,
+.reader-panel button {
+  min-height: 40px;
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--line);
+}
+
+.reader-bar > button {
+  border-color: transparent;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  padding: 0.2rem 0.5rem;
+}
+
+.reader-bar .fav-button::before {
+  margin-right: 0.3rem;
+}
+
+.reader-panel {
+  border-radius: 0;
+  background: var(--bg);
+}
+
+.reader-panel button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* ---------- 共有 ---------- */
+.share-bar a,
+.share-bar button {
+  min-height: 40px;
+  border-radius: 0;
+  background: none;
+  font-size: 0.92rem;
+}
+
+.story-end .tags a {
+  background: none;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  color: var(--ink-soft);
+}
+
+.story-end .tags a::before {
+  content: '#';
+}
+
+/* ---------- 「さがす」（時間・気分）---------- */
+.finder {
+  display: grid;
+  gap: 0.2rem 1.5rem;
+  margin: 0.6rem 0 0;
+}
+
+.finder dt {
+  margin-top: 0.7rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.finder dd {
+  margin: 0;
+}
+
+.finder ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finder a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink);
+  text-underline-offset: 0.25em;
+}
+
+/* 連載の一覧（トップ） */
+.entry-list a {
+  gap: 0.1rem;
+}
+
+/* ---------- 連載ページ・前後の話：枠をやめて罫線に ---------- */
+.episode-list {
+  margin-top: 1rem;
+}
+
+.episode-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.episode-list a {
+  padding: 1rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.pager {
+  gap: 0;
+  margin-top: 2.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.pager a {
+  min-height: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+.pager a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
