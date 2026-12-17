@@ -10,6 +10,8 @@
 
 https://akitomo693-boop.github.io/relax-stories/
 
+検索に出さない設定は `src/config.ts` の `allowSearchIndexing: false` です。本格公開するときは `true` に変えるだけで解除できます。
+
 ## 最初に一回だけやること（GitHub Pages）
 
 この設定をしないと、サイトは公開されません。

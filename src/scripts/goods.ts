@@ -265,12 +265,16 @@ let catalogMode: CatalogMode = 'popular';
 function paintRankList(list: HTMLElement, mode: 'popular' | 'pickup'): void {
   const items = [...list.querySelectorAll<HTMLElement>(':scope > li')].map((el, index) => ({ el, index }));
   items.sort((a, b) => compareCards(a.el, b.el, a.index, b.index, mode));
+  const matched = items.filter((item) => item.el.dataset.filterMatch !== 'false');
   const note = list.parentElement?.querySelector<HTMLElement>('[data-pickup-note]');
-  const ranked = mode === 'pickup' ? items.filter((item) => Number(item.el.dataset.goodDay ?? 0) > 0) : items;
-  const fallback = mode === 'pickup' && ranked.length === 0;
-  const visible = fallback ? items.slice(0, PICKUP_FALLBACK) : ranked.slice(0, CATALOG_LIMIT);
+  const empty = list.parentElement?.querySelector<HTMLElement>('[data-rank-empty]');
+  const ranked = mode === 'pickup' ? matched.filter((item) => Number(item.el.dataset.goodDay ?? 0) > 0) : matched;
+  const fallback = mode === 'pickup' && ranked.length === 0 && matched.length > 0;
+  const visible = fallback ? matched.slice(0, PICKUP_FALLBACK) : ranked.slice(0, CATALOG_LIMIT);
   const shown = new Set(visible.map((item) => item.el));
   if (note) note.hidden = !fallback;
+  if (empty) empty.hidden = matched.length > 0;
+  list.hidden = matched.length === 0;
   for (const item of items) {
     const count = item.el.querySelector('[data-rank-count]');
     if (count) {
@@ -377,6 +381,7 @@ export function mountGoods(): void {
     if (tab.dataset.catalog) selectCatalog(tab.dataset.catalog);
   });
 
+  document.addEventListener('yasuragi-filter', () => applyCatalog());
   window.addEventListener('pageshow', () => announce());
   window.addEventListener('storage', (event) => {
     if (event.key === GOODS_KEY || event.key === VOTE_KEY) announce();

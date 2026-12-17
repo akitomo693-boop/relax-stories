@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .bg { fill: #3f6b58; }
-    .moon { fill: #f4efe6; }
+    .bg { fill: #ffffff; }
+    .mark { fill: #2457d6; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #d7eee4; }
-      .moon { fill: #171512; }
+      .bg { fill: #111317; }
+      .mark { fill: #8fb0ff; }
     }
   </style>
-  <rect class="bg" width="32" height="32" rx="8"/>
-  <path class="moon" d="M20.2 7.2a8.2 8.2 0 1 0 6.4 13.5 6.5 6.5 0 1 1-6.4-13.5z"/>
+  <rect class="bg" width="32" height="32" rx="7"/>
+  <g class="mark" transform="translate(16 16.4) scale(0.0122 -0.0122) translate(-1024 -712)">
+    <path d="M1056 408 1080 584Q1096 584 1240.0 564.0Q1384 544 1432 544Q1568 544 1644.0 616.0Q1720 688 1720 800Q1720 920 1632.0 1000.0Q1544 1080 1384 1080Q1344 1080 1288 1072L1368 832L1192 776L1104 1048Q888 1008 728 968L976 -120L800 -160L552 928L192 832L128 1008L512 1104L416 1504L592 1552L688 1144Q864 1184 1056 1216L960 1520L1128 1584L1232 1248Q1312 1256 1384 1256Q1632 1256 1776.0 1124.0Q1920 992 1920 800Q1920 616 1788.0 492.0Q1656 368 1432 368Q1240 368 1056 408Z"/>
+  </g>
 </svg>

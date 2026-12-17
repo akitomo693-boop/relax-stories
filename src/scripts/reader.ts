@@ -41,9 +41,9 @@ function readSettings(): ReaderSettings {
 }
 
 function themeColor(theme: Theme): string | null {
-  if (theme === 'dark') return '#171512';
-  if (theme === 'sepia') return '#f6ead7';
-  if (theme === 'light') return '#f3eee6';
+  if (theme === 'dark') return '#111317';
+  if (theme === 'sepia') return '#f8efdd';
+  if (theme === 'light') return '#ffffff';
   return null;
 }
 

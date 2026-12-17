@@ -105,6 +105,7 @@ const indexUrl = `${import.meta.env.BASE_URL}search-index.json`;
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.href = item.url;
+        link.dataset.hit = 'true';
         const title = document.createElement('span');
         title.className = 'hit-title';
         title.textContent = item.title;
@@ -146,10 +147,13 @@ const indexUrl = `${import.meta.env.BASE_URL}search-index.json`;
         input.value = '';
         hide();
       }
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !event.isComposing) {
         event.preventDefault();
-        const first = list.querySelector('a');
-        if (first instanceof HTMLAnchorElement) window.location.href = first.href;
+        void (async () => {
+          await search();
+          const first = list.querySelector('a[data-hit]');
+          if (first instanceof HTMLAnchorElement) window.location.href = first.href;
+        })();
       }
     });
     document.addEventListener('click', (event) => {

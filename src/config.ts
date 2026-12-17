@@ -2,6 +2,7 @@
  * サイトの設定は、このファイルだけを編集します。
  *
  * - name / tagline / description / author … サイト名と紹介文
+ * - allowSearchIndexing … false のあいだ、検索エンジンに載せません。本格公開するとき true にします
  * - siteOrigin / base … 公開先の URL。GitHub Pages のアドレスが変わったときだけ触ります
  * - affiliate … 広告・アフィリエイト。enabled が false のあいだは、ページに何も出ません
  * - analytics … アクセス解析。トークンが空のあいだは、計測のプログラムを出しません
@@ -20,6 +21,11 @@ export const siteConfig = {
    * プライバシーポリシーの運営者名にも、この文字列が出ます。
    */
   author: 'やすらぎ文庫',
+  /**
+   * false のあいだ、全ページに noindex を出し、robots.txt は Disallow: / です。
+   * 本格公開するときは、この false を true に変えるだけで解除できます。
+   */
+  allowSearchIndexing: false,
   lang: 'ja',
   locale: 'ja_JP',
   /** プロトコルからドメインまで。末尾のスラッシュは付けません。 */
