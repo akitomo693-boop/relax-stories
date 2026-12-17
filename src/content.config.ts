@@ -23,10 +23,19 @@ const stories = defineCollection({
       title: text('title（タイトル）'),
       date: z.coerce.date({ error: 'date は 2026-12-01 のように書いてください。' }),
       description: text('description（紹介文）'),
+      /**
+       * 気分。見本では まったり、うとうと、じっくり、日常。
+       * ここに無い言葉も、そのままタグになります。
+       */
       tags: z.preprocess(
         (value) => (typeof value === 'string' ? [value] : value),
         z.array(text('タグ')).default([]),
       ),
+      /**
+       * ジャンル。1つでも複数でも書けます。
+       * 並びの目安は 耳かき、背中かき、マッサージ、その他（src/config.ts の genreOrder）。
+       * ここに無い言葉も、そのままジャンルになります。
+       */
       genre: z.preprocess(
         normalizeGenreInput,
         z.array(text('genre（ジャンル）')).optional(),

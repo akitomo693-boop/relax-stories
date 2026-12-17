@@ -1,3 +1,5 @@
+import { genreOrder } from '../config';
+
 /**
  * 作品の frontmatter と links.json の genre を、文字列の配列に揃えます。
  * 1つの文字列でも、文字列の配列でも受けます。
@@ -35,5 +37,24 @@ export function countGenres(groups: string[][]): { genre: string; count: number 
   }
   return [...counts.entries()]
     .map(([genre, count]) => ({ genre, count }))
-    .sort((a, b) => a.genre.localeCompare(b.genre, 'ja') || b.count - a.count);
+    .sort((a, b) => compareByPreferredOrder(a.genre, b.genre, genreOrder, a.count, b.count));
+}
+
+/**
+ * 指定した並びを先に、それ以外は件数の多い順、同数なら五十音順にします。
+ */
+export function compareByPreferredOrder(
+  aName: string,
+  bName: string,
+  order: readonly string[],
+  aCount = 0,
+  bCount = 0,
+): number {
+  const rank = (name: string) => {
+    const index = order.indexOf(name);
+    return index === -1 ? order.length : index;
+  };
+  const delta = rank(aName) - rank(bName);
+  if (delta !== 0) return delta;
+  return bCount - aCount || aName.localeCompare(bName, 'ja');
 }

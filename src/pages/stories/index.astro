@@ -8,7 +8,7 @@ import { getPublishedStories, groupSeries } from '../../lib/stories';
 
 const stories = await getPublishedStories();
 const series = groupSeries(stories);
-const description = `${siteConfig.name}に掲載している短編と連載の一覧です。`;
+const description = `${siteConfig.name}の作品一覧です。耳かき、背中かき、マッサージなど。`;
 ---
 
 <BaseLayout title="作品一覧" description={description} showGenres>

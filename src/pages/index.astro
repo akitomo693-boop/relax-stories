@@ -22,7 +22,8 @@ const tags = collectTags(stories);
 <BaseLayout title={siteConfig.name} description={siteConfig.description} fullTitle showGenres>
   <section class="hero">
     <h1>{siteConfig.name}</h1>
-    <p class="lead">{siteConfig.description}</p>
+    <p class="lead">{siteConfig.tagline}</p>
+    <p class="note">{siteConfig.description}</p>
   </section>
 
   <section class="continue" data-continue hidden>

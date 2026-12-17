@@ -5,13 +5,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLinks } from '../../lib/links';
 
 const links = getLinks();
-const description = `${siteConfig.name}の外にある、やすらぎの作品へのリンク集です。`;
+const description = `${siteConfig.name}の外にある、耳かき・背中かきなどの作品へのリンク集です。`;
 ---
 
 <BaseLayout title="リンク集" description={description} showGenres>
   <h1 class="page-title">リンク集</h1>
-  <p class="page-intro">
-    ほかのサイトで読める、おだやかな物語たち。
-  </p>
+  <p class="page-intro">ほかのサイトで読める作品へのリンクです。</p>
   <LinkList links={links} />
 </BaseLayout>
