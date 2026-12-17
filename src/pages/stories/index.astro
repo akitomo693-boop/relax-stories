@@ -3,7 +3,7 @@ import StoryFilters from '../../components/StoryFilters.astro';
 import StoryList from '../../components/StoryList.astro';
 import { siteConfig } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { seriesPath } from '../../lib/paths';
+import { seriesPath, storyPath } from '../../lib/paths';
 import { getPublishedStories, groupSeries } from '../../lib/stories';
 
 const stories = await getPublishedStories();
@@ -15,23 +15,84 @@ const description = `${siteConfig.name}の作品一覧です。耳かき、背�
   <h1 class="page-title">作品一覧</h1>
   <p class="page-intro">全{stories.length}編</p>
   <StoryFilters stories={stories} />
-  {
-    series.length > 0 && (
-      <section class="catalog-block" aria-labelledby="series-heading">
-        <h2 id="series-heading">連載</h2>
-        <ul class="series-index">
-          {series.map((group) => (
-            <li>
-              <a href={seriesPath(group.name)}>
-                {group.name}
-                <span>全{group.episodes.length}話</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  <section class="catalog-block catalog-highlight" data-catalog-highlight aria-label="注目の作品">
+    <div class="shelf-tabs" role="tablist" aria-label="人気順、ピックアップ、連載">
+      <button type="button" role="tab" id="catalog-tab-popular" data-catalog="popular" aria-controls="catalog-popular" aria-selected="true">
+        人気順
+      </button>
+      <button type="button" role="tab" id="catalog-tab-pickup" data-catalog="pickup" aria-controls="catalog-pickup" aria-selected="false" tabindex="-1">
+        ピックアップ
+      </button>
+      <button type="button" role="tab" id="catalog-tab-series" data-catalog="series" aria-controls="catalog-series" aria-selected="false" tabindex="-1">
+        連載
+      </button>
+    </div>
+    <div id="catalog-popular" role="tabpanel" data-catalog-panel="popular" aria-labelledby="catalog-tab-popular">
+      {
+        stories.length === 0 ? (
+          <p class="rank-note">まだ作品がありません。</p>
+        ) : (
+          <ul class="series-index" data-rank-list="popular">
+            {stories.map((story, index) => (
+              <li
+                data-story-id={story.id}
+                data-stamp={story.data.date.getTime()}
+                data-good="0"
+                data-good-day="0"
+                hidden={index >= 5}
+              >
+                <a href={storyPath(story.id)}>
+                  <span class="rank-title">{story.data.title}</span>
+                  <span class="rank-count" data-rank-count>👍 0</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div id="catalog-pickup" role="tabpanel" data-catalog-panel="pickup" aria-labelledby="catalog-tab-pickup" hidden>
+      <p class="rank-note" data-pickup-note>直近1日のグッドはまだありません。新しい作品です。</p>
+      {
+        stories.length > 0 && (
+          <ul class="series-index" data-rank-list="pickup">
+            {stories.map((story, index) => (
+              <li
+                data-story-id={story.id}
+                data-stamp={story.data.date.getTime()}
+                data-good="0"
+                data-good-day="0"
+                hidden={index >= 3}
+              >
+                <a href={storyPath(story.id)}>
+                  <span class="rank-title">{story.data.title}</span>
+                  <span class="rank-count" data-rank-count>新しい</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div id="catalog-series" role="tabpanel" data-catalog-panel="series" aria-labelledby="catalog-tab-series" hidden>
+      {
+        series.length > 0 ? (
+          <ul class="series-index">
+            {series.map((group) => (
+              <li>
+                <a href={seriesPath(group.name)}>
+                  <span class="rank-title">{group.name}</span>
+                  <span class="rank-count">全{group.episodes.length}話</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="rank-note">連載はまだありません。</p>
+        )
+      }
+    </div>
+  </section>
   <section class="catalog-block" aria-labelledby="all-stories-heading">
     <h2 id="all-stories-heading">すべての作品</h2>
     <StoryList stories={stories} filterable />

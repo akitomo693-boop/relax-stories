@@ -31,10 +31,12 @@ const cfBeaconToken = analytics.cloudflareBeaconToken;
     <script is:inline>
       (function () {
         try {
+          var root = document.documentElement;
+          var site = localStorage.getItem('yasuragi-site-theme');
+          if (site === 'light' || site === 'dark') root.dataset.siteTheme = site;
           var raw = localStorage.getItem('yasuragi-reader');
           if (!raw) return;
           var saved = JSON.parse(raw);
-          var root = document.documentElement;
           if (saved.theme === 'light' || saved.theme === 'sepia' || saved.theme === 'dark') {
             root.dataset.theme = saved.theme;
           }
@@ -72,8 +74,10 @@ const cfBeaconToken = analytics.cloudflareBeaconToken;
     <script>
       import { mountGoods } from '../scripts/goods';
       import { mountShelf } from '../scripts/shelf';
+      import { mountTheme } from '../scripts/theme';
       mountGoods();
       mountShelf();
+      mountTheme();
     </script>
     {
       /* トークンが空のときは出さない。is:inline を外すと、この条件を無視して script が残ります。 */

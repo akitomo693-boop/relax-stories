@@ -117,6 +117,7 @@ export function paintGoods(): void {
 function announce(): void {
   paintGoods();
   applyShelf();
+  applyCatalog();
   document.dispatchEvent(new Event('yasuragi-goods'));
 }
 
@@ -237,19 +238,71 @@ async function toggleGood(id: string): Promise<void> {
   void loadServer();
 }
 
-function sortCards(list: HTMLElement, mode: 'new' | 'popular' | 'pickup'): void {
+type RankMode = 'new' | 'popular' | 'pickup';
+
+function compareCards(a: HTMLElement, b: HTMLElement, aIndex: number, bIndex: number, mode: RankMode): number {
+  if (mode === 'popular' || mode === 'pickup') {
+    const key = mode === 'pickup' ? 'goodDay' : 'good';
+    const delta = Number(b.dataset[key] ?? 0) - Number(a.dataset[key] ?? 0);
+    if (delta !== 0) return delta;
+  }
+  const stamp = Number(b.dataset.stamp ?? 0) - Number(a.dataset.stamp ?? 0);
+  if (stamp !== 0) return stamp;
+  return aIndex - bIndex;
+}
+
+function sortCards(list: HTMLElement, mode: RankMode): void {
   const items = [...list.querySelectorAll<HTMLElement>(':scope > li')].map((el, index) => ({ el, index }));
-  items.sort((a, b) => {
-    if (mode === 'popular' || mode === 'pickup') {
-      const key = mode === 'pickup' ? 'goodDay' : 'good';
-      const delta = Number(b.el.dataset[key] ?? 0) - Number(a.el.dataset[key] ?? 0);
-      if (delta !== 0) return delta;
-    }
-    const stamp = Number(b.el.dataset.stamp ?? 0) - Number(a.el.dataset.stamp ?? 0);
-    if (stamp !== 0) return stamp;
-    return a.index - b.index;
-  });
+  items.sort((a, b) => compareCards(a.el, b.el, a.index, b.index, mode));
   for (const item of items) list.append(item.el);
+}
+
+const CATALOG_LIMIT = 5;
+const PICKUP_FALLBACK = 3;
+type CatalogMode = 'popular' | 'pickup' | 'series';
+let catalogMode: CatalogMode = 'popular';
+
+function paintRankList(list: HTMLElement, mode: 'popular' | 'pickup'): void {
+  const items = [...list.querySelectorAll<HTMLElement>(':scope > li')].map((el, index) => ({ el, index }));
+  items.sort((a, b) => compareCards(a.el, b.el, a.index, b.index, mode));
+  const note = list.parentElement?.querySelector<HTMLElement>('[data-pickup-note]');
+  const ranked = mode === 'pickup' ? items.filter((item) => Number(item.el.dataset.goodDay ?? 0) > 0) : items;
+  const fallback = mode === 'pickup' && ranked.length === 0;
+  const visible = fallback ? items.slice(0, PICKUP_FALLBACK) : ranked.slice(0, CATALOG_LIMIT);
+  const shown = new Set(visible.map((item) => item.el));
+  if (note) note.hidden = !fallback;
+  for (const item of items) {
+    const count = item.el.querySelector('[data-rank-count]');
+    if (count) {
+      if (fallback) count.textContent = '新しい';
+      else count.textContent = `👍 ${item.el.dataset[mode === 'pickup' ? 'goodDay' : 'good'] ?? 0}`;
+    }
+    item.el.hidden = !shown.has(item.el);
+    list.append(item.el);
+  }
+}
+
+function applyCatalog(): void {
+  const root = document.querySelector('[data-catalog-highlight]');
+  if (!(root instanceof HTMLElement)) return;
+  const popularList = root.querySelector<HTMLElement>('[data-rank-list="popular"]');
+  const pickupList = root.querySelector<HTMLElement>('[data-rank-list="pickup"]');
+  if (popularList) paintRankList(popularList, 'popular');
+  if (pickupList) paintRankList(pickupList, 'pickup');
+  root.querySelectorAll<HTMLElement>('[data-catalog-panel]').forEach((panel) => {
+    panel.hidden = panel.dataset.catalogPanel !== catalogMode;
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-catalog]').forEach((tab) => {
+    const on = tab.dataset.catalog === catalogMode;
+    tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    tab.tabIndex = on ? 0 : -1;
+  });
+}
+
+function selectCatalog(mode: string): void {
+  if (mode !== 'popular' && mode !== 'pickup' && mode !== 'series') return;
+  catalogMode = mode;
+  applyCatalog();
 }
 
 function applyShelf(): void {
@@ -289,6 +342,7 @@ export function mountGoods(): void {
   started = true;
   paintGoods();
   applyShelf();
+  applyCatalog();
   void loadServer();
 
   document.addEventListener('click', (event) => {
@@ -302,13 +356,17 @@ export function mountGoods(): void {
     }
     const tab = target.closest<HTMLButtonElement>('[data-shelf]');
     if (tab?.dataset.shelf) selectShelf(tab.dataset.shelf);
+    const catalog = target.closest<HTMLButtonElement>('[data-catalog]');
+    if (catalog?.dataset.catalog) selectCatalog(catalog.dataset.catalog);
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     const target = event.target;
-    if (!(target instanceof HTMLButtonElement) || !target.dataset.shelf) return;
-    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-home-shelf] [data-shelf]')];
+    if (!(target instanceof HTMLButtonElement) || (!target.dataset.shelf && !target.dataset.catalog)) return;
+    const homeTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-home-shelf] [data-shelf]')];
+    const catalogTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-catalog-highlight] [data-catalog]')];
+    const tabs = target.dataset.shelf ? homeTabs : target.dataset.catalog ? catalogTabs : [];
     const index = tabs.indexOf(target);
     if (index < 0) return;
     event.preventDefault();
@@ -316,6 +374,7 @@ export function mountGoods(): void {
     const tab = tabs[(next + tabs.length) % tabs.length];
     tab.focus();
     if (tab.dataset.shelf) selectShelf(tab.dataset.shelf);
+    if (tab.dataset.catalog) selectCatalog(tab.dataset.catalog);
   });
 
   window.addEventListener('pageshow', () => announce());

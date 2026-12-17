@@ -1,7 +1,9 @@
 /*
   色と文字の設定です。
-  明るい色は :root です。作品ページの「読み方」で、明・セピア・暗・自動を選べます。
-  自動のときは、OS の prefers-color-scheme に従います。
+  明るい色は :root です。ヘッダーの切り替えは data-site-theme です。
+  作品ページの「読み方」で、明・セピア・暗・自動を選べます。
+  自動のときは、サイト全体のライト／ダーク（未設定なら OS の prefers-color-scheme）に従います。
+  明・セピア・暗は、サイト全体の色より優先します。
 */
 
 :root,
@@ -39,7 +41,8 @@ html[data-theme='sepia'] {
   color-scheme: light;
 }
 
-html[data-theme='dark'] {
+html[data-theme='dark'],
+html[data-site-theme='dark']:not([data-theme='light']):not([data-theme='sepia']) {
   --bg: #171512;
   --paper: rgba(36, 32, 28, 0.9);
   --ink: #f3ece3;
@@ -55,7 +58,7 @@ html[data-theme='dark'] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']):not([data-theme='sepia']) {
+  html:not([data-theme='light']):not([data-theme='sepia']):not([data-site-theme='light']) {
     --bg: #171512;
     --paper: rgba(36, 32, 28, 0.9);
     --ink: #f3ece3;
@@ -602,12 +605,13 @@ main {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']):not([data-theme='sepia']) .tag-filter a[aria-current='page'] {
+  html:not([data-theme='light']):not([data-theme='sepia']):not([data-site-theme='light']) .tag-filter a[aria-current='page'] {
     color: #17211c;
   }
 }
 
-html[data-theme='dark'] .tag-filter a[aria-current='page'] {
+html[data-theme='dark'] .tag-filter a[aria-current='page'],
+html[data-site-theme='dark']:not([data-theme='light']):not([data-theme='sepia']) .tag-filter a[aria-current='page'] {
   color: #17211c;
 }
 
@@ -1149,12 +1153,13 @@ html[data-face='gothic'] .dek {
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']):not([data-theme='sepia']) .talk-submit {
+  html:not([data-theme='light']):not([data-theme='sepia']):not([data-site-theme='light']) .talk-submit {
     color: #17211c;
   }
 }
 
-html[data-theme='dark'] .talk-submit {
+html[data-theme='dark'] .talk-submit,
+html[data-site-theme='dark']:not([data-theme='light']):not([data-theme='sepia']) .talk-submit {
   color: #17211c;
 }
 
@@ -1399,12 +1404,13 @@ html[data-theme='dark'] .talk-submit {
   border-color: transparent;
 }
 
-html[data-theme='dark'] .reader-panel button[aria-pressed='true'] {
+html[data-theme='dark'] .reader-panel button[aria-pressed='true'],
+html[data-site-theme='dark']:not([data-theme='light']):not([data-theme='sepia']) .reader-panel button[aria-pressed='true'] {
   color: #17211c;
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']):not([data-theme='sepia']) .reader-panel button[aria-pressed='true'] {
+  html:not([data-theme='light']):not([data-theme='sepia']):not([data-site-theme='light']) .reader-panel button[aria-pressed='true'] {
     color: #17211c;
   }
 }
@@ -1475,6 +1481,7 @@ html[data-theme='dark'] .reader-panel button[aria-pressed='true'] {
   .genre-sidebar,
   .genre-mobile,
   .search,
+  .theme-toggle,
   .comments,
   .reader-bar,
   .progress,
