@@ -54,6 +54,7 @@ function assign(root: HTMLElement, name: string, value: string, fallback: string
 
 export function applyReader(settings: ReaderSettings): void {
   const root = document.documentElement;
+  // system のときは data-theme を外す。サイト全体のライト／ダーク（data-site-theme）に従う。
   assign(root, 'theme', settings.theme, 'system');
   assign(root, 'size', settings.size, 'md');
   assign(root, 'leading', settings.leading, 'relaxed');
