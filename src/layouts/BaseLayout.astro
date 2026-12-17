@@ -6,6 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import GenreNav from '../components/GenreNav.astro';
 import Header from '../components/Header.astro';
+import { analytics } from '../config';
 import { communityConfig } from '../lib/community';
 
 const community = communityConfig();
@@ -22,6 +23,7 @@ interface Props {
 }
 
 const { showGenres = false, ...head } = Astro.props;
+const cfBeaconToken = analytics.cloudflareBeaconToken;
 ---
 
 <html lang="ja">
@@ -73,5 +75,16 @@ const { showGenres = false, ...head } = Astro.props;
       mountGoods();
       mountShelf();
     </script>
+    {
+      /* トークンが空のときは出さない。is:inline を外すと、この条件を無視して script が残ります。 */
+      cfBeaconToken !== '' && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+        ></script>
+      )
+    }
   </body>
 </html>

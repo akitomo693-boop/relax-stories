@@ -369,6 +369,43 @@ draft: true
 
 プライバシーポリシーに、紹介リンク、Cookie、広告の方針を書いてあります。参加したサービスが増えたときは、`src/pages/privacy.astro` のコメントに沿って文章を足してください。運営者の連絡先を求められたときも、このページに足します。
 
+## アクセス解析を有効にする（Cloudflare Web Analytics）
+
+今はオフです。トークンを入れるまで、計測のプログラムはページに出ません。Cookie は使いません。個人を特定する情報は集めません。
+
+1. [Cloudflare のダッシュボード](https://dash.cloudflare.com/) を開きます。アカウントがなければ無料で作れます
+2. **Analytics & logs** → **Web Analytics** を開き、**Add a site** を押します
+3. ホスト名に `akitomo693-boop.github.io` を入れて追加します
+4. **Manage site** に出るスクリプトの `token` をコピーします。英数字の列です
+
+トークンの置き場所は、次のどちらかです。
+
+### ファイルに書く
+
+1. `src/config.ts` を開きます
+2. `cloudflareBeaconTokenFromFile` の `''` を、コピーしたトークンに書き換えます
+
+```ts
+const cloudflareBeaconTokenFromFile = 'コピーしたトークン';
+```
+
+3. Commit して `main` に入れます
+
+### GitHub Actions の環境変数に入れる
+
+ファイルの `''` はそのままで大丈夫です。
+
+1. このリポジトリの **Settings** → **Secrets and variables** → **Actions** を開きます
+2. **Variables** タブで **New repository variable** を押します
+3. Name を `PUBLIC_CF_BEACON_TOKEN`、Value をトークンにして保存します
+4. **Actions** タブの「Deploy to GitHub Pages」を開き、**Run workflow** を押します。次に `main` へ作品を入れたときも、同じように反映されます
+
+同じ名前を **Secrets** に入れても使われます。トークンは公開ページの HTML に含まれるので、Variables で足ります。
+
+`src/config.ts` にトークンが書いてあるときは、そちらが使われます。どちらも空のときは、今までどおり計測しません。
+
+オンにした公開では、プライバシーポリシーの「Cookie とアクセス解析について」が、Cloudflare Web Analytics を使っている文章に自動で切り替わります。やめたいときは、トークンを空に戻して、もう一度公開します。
+
 ## 手元でプレビューする（やらなくても大丈夫）
 
 GitHub の画面だけで作品は追加できます。文章の見え方を、公開前に自分のパソコンで確認したいときだけ、この手順を使います。
@@ -398,7 +435,7 @@ http://localhost:4321/relax-stories/
 | --- | --- |
 | `src/content/stories/` | 作品。1ファイルが1作品 |
 | `src/data/links.json` | リンク集。他サイトの作品へのリンク |
-| `src/config.ts` | サイト名、紹介文、著者名、広告のオンオフ |
+| `src/config.ts` | サイト名、紹介文、著者名、広告のオンオフ、アクセス解析のトークン |
 | `src/pages/favorites/` | お気に入りのページ。中身はブラウザが覚えています |
 | `src/pages/` | トップや「文庫について」などのページ |
 | `src/styles/global.css` | 色と文字の大きさ |
