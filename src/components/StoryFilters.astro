@@ -63,22 +63,27 @@ const tags = collectTags(stories);
     const valueOf = (field: Element | RadioNodeList | null) =>
       field instanceof HTMLSelectElement ? field.value : '';
 
+    const matches = (item: HTMLElement, genre: string, tag: string, time: string) => {
+      const genres = (item.dataset.genres ?? '').split('|').filter(Boolean);
+      const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
+      const minutes = (item.dataset.minutes ?? '')
+        .split('|')
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value));
+      if (genre && !genres.includes(genre)) return false;
+      if (tag && !tags.includes(tag)) return false;
+      if (time === '5' && !minutes.some((value) => value <= 5)) return false;
+      if (time === '10' && !minutes.some((value) => value <= 10)) return false;
+      if (time === 'long' && !minutes.some((value) => value >= 11)) return false;
+      return true;
+    };
+
     const apply = (writeUrl: boolean) => {
       const genre = valueOf(genreField);
       const tag = valueOf(tagField);
       const time = valueOf(timeField);
       const sort = valueOf(sortField) || 'new';
-      const visible = items.filter((item) => {
-        const genres = (item.dataset.genres ?? '').split('|').filter(Boolean);
-        const tags = (item.dataset.tags ?? '').split('|').filter(Boolean);
-        const minutes = Number(item.dataset.minutes ?? '0');
-        if (genre && !genres.includes(genre)) return false;
-        if (tag && !tags.includes(tag)) return false;
-        if (time === '5' && minutes > 5) return false;
-        if (time === '10' && minutes > 10) return false;
-        if (time === 'long' && minutes < 11) return false;
-        return true;
-      });
+      const visible = items.filter((item) => matches(item, genre, tag, time));
       visible.sort((a, b) => {
         if (sort === 'short') {
           const delta = Number(a.dataset.minutes ?? '0') - Number(b.dataset.minutes ?? '0');
@@ -95,6 +100,24 @@ const tags = collectTags(stories);
       for (const item of visible) item.hidden = false;
       for (const item of [...visible, ...hidden]) list.append(item);
       empty.hidden = visible.length > 0;
+      const count = document.querySelector('[data-story-count]');
+      if (count) {
+        const narrowed = Boolean(genre || tag || time);
+        count.textContent = narrowed ? `${visible.length}編` : `全${items.length}編`;
+      }
+      document.querySelectorAll<HTMLElement>('[data-rank-list] > li').forEach((item) => {
+        item.dataset.filterMatch = matches(item, genre, tag, time) ? 'true' : 'false';
+      });
+      const seriesItems = [...document.querySelectorAll<HTMLElement>('[data-series-filter]')];
+      let seriesShown = 0;
+      for (const item of seriesItems) {
+        const ok = matches(item, genre, tag, time);
+        item.hidden = !ok;
+        if (ok) seriesShown += 1;
+      }
+      const seriesEmpty = document.querySelector<HTMLElement>('[data-series-empty]');
+      if (seriesEmpty) seriesEmpty.hidden = seriesItems.length === 0 || seriesShown > 0;
+      document.dispatchEvent(new Event('yasuragi-filter'));
       if (!writeUrl) return;
       const params = new URLSearchParams();
       if (genre) params.set('genre', genre);

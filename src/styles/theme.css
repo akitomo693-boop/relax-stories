@@ -246,7 +246,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
   background: var(--accent-soft);
 }
 
-/* スマホ：メニューを画面の下へ（作品ページでは上のまま） */
+/* スマホ：どのページもメニューは画面の下。本文の上には出しません。 */
 @media (max-width: 61.99rem) {
   .site-header {
     position: static;
@@ -266,11 +266,11 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     right: 0.55rem;
   }
 
-  body:not(:has([data-reading-id])) {
+  body {
     padding-bottom: 4.6rem;
   }
 
-  /* 1段目：名前とジャンル。2段目：検索 */
+  /* 1段目：名前と切り替え。2段目：ジャンルと検索 */
   .brand {
     flex: 1 1 auto;
   }
@@ -280,8 +280,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     margin-left: auto;
   }
 
-  /* 下メニューのページでは、名前と切り替えを1段目、ジャンルと検索を2段目にします。 */
-  body:not(:has([data-reading-id])) .site-header .inner::before {
+  .site-header .inner::before {
     content: '';
     order: 2;
     flex-basis: 100%;
@@ -298,7 +297,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     margin: 0.2rem 0 0.2rem;
   }
 
-  body:not(:has([data-reading-id])) .site-header .site-nav {
+  .site-header .site-nav {
     position: fixed;
     z-index: 50;
     left: 0;
@@ -313,7 +312,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  body:not(:has([data-reading-id])) .site-header .site-nav a {
+  .site-header .site-nav a {
     flex-direction: column;
     justify-content: center;
     gap: 0.15rem;
@@ -324,7 +323,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     text-align: center;
   }
 
-  body:not(:has([data-reading-id])) .site-header .site-nav a[aria-current='page']::after {
+  .site-header .site-nav a[aria-current='page']::after {
     left: 28%;
     right: 28%;
     top: 0;
@@ -332,7 +331,7 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
     border-radius: 0 0 3px 3px;
   }
 
-  body:not(:has([data-reading-id])) .nav-icon {
+  .nav-icon {
     display: block;
   }
 }
@@ -543,6 +542,16 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
   order: 5;
 }
 
+.story-card h2,
+.story-card h2 a,
+.next-read h2,
+.next-read h2 a {
+  min-width: 0;
+  line-break: strict;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 .story-card h2 {
   font-family: var(--font-ui);
   font-size: 1.02rem;
@@ -591,6 +600,11 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
   .story-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 0.9rem;
+  }
+
+  /* 作品ページの近い作品は、狭い2列だと題名が「見／本」のように割れる */
+  [data-reading-id] .story-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

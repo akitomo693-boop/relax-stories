@@ -52,6 +52,7 @@ const jsonLd =
       };
 
 const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+const robots = !siteConfig.allowSearchIndexing ? 'noindex, nofollow' : noindex ? 'noindex' : '';
 ---
 
 <meta charset="utf-8" />
@@ -59,7 +60,7 @@ const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={siteConfig.author} />
-{noindex && <meta name="robots" content="noindex" />}
+{robots && <meta name="robots" content={robots} />}
 <link rel="canonical" href={canonical.href} />
 <link rel="icon" href={favicon} type="image/svg+xml" />
 <link rel="apple-touch-icon" href={appleIcon} />
@@ -86,6 +87,6 @@ const json = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image.href} />
-<meta name="theme-color" content="#f3eee6" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
 <script type="application/ld+json" set:html={json} />
