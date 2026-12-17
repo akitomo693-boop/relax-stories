@@ -24,6 +24,8 @@ jobs:
         env:
           # 公開のたびに匿名の利用統計を送らないようにします。
           ASTRO_TELEMETRY_DISABLED: "1"
+          # 空ならアクセス解析はオフです。入れ方は README の「アクセス解析を有効にする」です。
+          PUBLIC_CF_BEACON_TOKEN: ${{ vars.PUBLIC_CF_BEACON_TOKEN || secrets.PUBLIC_CF_BEACON_TOKEN }}
 
   deploy:
     needs: build
