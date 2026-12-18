@@ -125,11 +125,11 @@ export const analytics = {
  * 手順は README の「コメントと掲示板」です。
  */
 export const community = {
-  enabled: false,
+  enabled: true,
   /** Project URL。https://xxxx.supabase.co */
-  supabaseUrl: '',
+  supabaseUrl: 'https://nzioapiclxeomzntqprf.supabase.co',
   /** anon public キー。service_role は書かないでください。 */
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56aW9hcGljbHhlb216bnRxcHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzUzMjcsImV4cCI6MjExMzExMTMyN30.jHtO3PWW1k92F5CTNCCogPs1JtA5-n_W8Eh_S_RO1KY',
   /** Cloudflare Turnstile のサイトキー（公開してよいほう）。 */
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAG1OVM9UTeA9OYkS',
 };
