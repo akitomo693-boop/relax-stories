@@ -16,6 +16,15 @@ export function storyPath(id: string): string {
   return withBase(`/stories/${id}/`);
 }
 
+/** 読者が投稿した作品の読書ページです。静的サイトなので、id はクエリで渡します。 */
+export function userStoryPath(id: string): string {
+  return `${withBase('/stories/read/')}?id=${encodeURIComponent(id)}`;
+}
+
+export function submitPath(): string {
+  return withBase('/submit/');
+}
+
 export function tagPath(tag: string): string {
   return withBase(`/tags/${encodeURIComponent(tag)}/`);
 }

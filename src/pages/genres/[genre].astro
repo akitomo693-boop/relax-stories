@@ -2,11 +2,13 @@
 import StoryList from '../../components/StoryList.astro';
 import { siteConfig } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { genreOrder } from '../../config';
 import { collectGenres, getPublishedStories, storyGenres } from '../../lib/stories';
 
 export async function getStaticPaths() {
   const stories = await getPublishedStories();
-  return collectGenres(stories).map(({ genre }) => ({ params: { genre } }));
+  const genres = new Set<string>([...genreOrder, ...collectGenres(stories).map((item) => item.genre)]);
+  return [...genres].map((genre) => ({ params: { genre } }));
 }
 
 const { genre } = Astro.params;
@@ -20,5 +22,5 @@ const description = `「${genre}」の作品です。${siteConfig.name}のジャ
   <p class="eyebrow">ジャンル</p>
   <h1 class="page-title">{genre}</h1>
   
-  <StoryList stories={stories} />
+  <StoryList stories={stories} injectUserStories injectGenre={genre} />
 </BaseLayout>

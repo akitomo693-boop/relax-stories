@@ -3,9 +3,10 @@ import { communityConfig } from '../lib/community';
 
 interface Props {
   storyId: string;
+  defer?: boolean;
 }
 
-const { storyId } = Astro.props;
+const { storyId, defer = false } = Astro.props;
 const config = communityConfig();
 ---
 
@@ -19,7 +20,7 @@ const config = communityConfig();
 }
 
 {
-  config.ready && (
+  config.ready && !defer && (
     <script>
       import { mountCommunity } from '../scripts/community';
       mountCommunity();

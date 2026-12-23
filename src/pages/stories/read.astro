@@ -1,0 +1,63 @@
+---
+import GoodButton from '../../components/GoodButton.astro';
+import ReaderControls from '../../components/ReaderControls.astro';
+import StoryDiscussion from '../../components/StoryDiscussion.astro';
+import { siteConfig } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { communityConfig } from '../../lib/community';
+import { withBase } from '../../lib/paths';
+
+const description = `${siteConfig.name}に投稿された作品です。`;
+const community = communityConfig();
+---
+
+<BaseLayout title="作品" description={description} noindex>
+  <div data-user-story-reader>
+    <div data-reader-fallback>
+      <h1 class="page-title" data-reader-heading>
+        {community.ready ? '作品を読み込んでいます' : '投稿作品はまだ読めません'}
+      </h1>
+      <p class="talk-status" data-reader-status>
+        {community.ready ? '読み込んでいます…' : '投稿作品は、準備ができてから読めます。'}
+      </p>
+      <p class="link-note">
+        <a href={withBase('/stories/')}>作品一覧へ戻る</a>
+      </p>
+    </div>
+    <article data-reading-id="" hidden>
+      <ReaderControls id="" />
+      <header class="story-header">
+        <h1 data-story-title></h1>
+        <p class="meta">
+          <time data-story-date></time>
+          <a data-story-genre hidden></a>
+          <span data-story-author></span>
+          <span data-story-minutes></span>
+        </p>
+        <p class="dek" data-story-dek></p>
+        <GoodButton id="" />
+      </header>
+      <div class="story-body" data-story-body></div>
+      <footer class="story-end">
+        <ul class="tags" data-story-tags hidden></ul>
+        <div class="share-bar">
+          <p>だれかに教える</p>
+          <a data-share-x href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">X</a>
+          <a data-share-line href="https://social-plugins.line.me/lineit/share" target="_blank" rel="noopener noreferrer">LINE</a>
+          <button type="button" data-copy-link="">リンクをコピー</button>
+        </div>
+        <a class="back-link" href={withBase('/stories/')}>作品一覧へ戻る</a>
+      </footer>
+      <StoryDiscussion storyId="" defer />
+    </article>
+  </div>
+</BaseLayout>
+
+{
+  community.ready && (
+    <script>
+      import { mountUserStoryReader } from '../../scripts/user-story-reader';
+      mountUserStoryReader();
+    </script>
+  )
+}

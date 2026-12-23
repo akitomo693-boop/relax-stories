@@ -1,5 +1,6 @@
--- やすらぎ文庫の感想欄と掲示板です。
+-- やすらぎ文庫の感想欄、掲示板、読者の作品投稿です。
 -- Supabase の SQL Editor に、このファイルの中身をすべて貼って Run してください。
+-- すでに実行したプロジェクトでも、もう一度実行して大丈夫です。入っている投稿は消えません。
 -- サイトに書くのは公開用の URL と anon キーだけです。
 -- service_role キー（秘密の鍵）は、絶対に src/config.ts や GitHub に書かないでください。
 
@@ -38,6 +39,22 @@ create table if not exists public.story_comments (
   created_at timestamptz not null default now()
 );
 
+-- 読者が登録なしで投稿する作品です。id は u- で始まるので、
+-- グッド（votes の target_id）と感想（story_comments の story_id）の既存チェックに収まります。
+create table if not exists public.user_stories (
+  id text primary key check (id ~ '^u-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
+  title text not null check (char_length(title) between 1 and 60),
+  author text not null check (char_length(author) between 1 and 20),
+  summary text not null default '' check (char_length(summary) <= 200),
+  body text not null check (char_length(body) between 20 and 30000),
+  genre text not null check (genre in ('耳かき', '背中かき', 'マッサージ', 'その他')),
+  tags text[] not null default '{}'::text[]
+    check (tags <@ array['まったり', 'うとうと', 'じっくり', '日常']::text[]),
+  ip_hash text not null,
+  delete_token_hash text not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.post_log (
   id bigint generated always as identity primary key,
   ip_hash text not null,
@@ -67,6 +84,8 @@ create table if not exists public.vote_log (
 create index if not exists threads_last_active_idx on public.threads (last_active_at desc);
 create index if not exists replies_thread_idx on public.replies (thread_id, created_at);
 create index if not exists story_comments_story_idx on public.story_comments (story_id, created_at);
+create index if not exists user_stories_created_idx on public.user_stories (created_at desc);
+create index if not exists user_stories_genre_idx on public.user_stories (genre, created_at desc);
 create index if not exists post_log_ip_idx on public.post_log (ip_hash, created_at desc);
 create index if not exists votes_target_idx on public.votes (target_type, target_id);
 create index if not exists votes_good_recent_idx on public.votes (target_type, target_id, updated_at desc) where value = 1;
@@ -112,6 +131,23 @@ select
   (select count(*)::int from public.votes v where v.target_type = 'story_comment' and v.target_id = c.id::text and v.value = -1) as bad_count
 from public.story_comments c;
 
+-- 読者に見せてよい列だけを出すビューです。ip_hash と delete_token_hash は含めません。
+create or replace view public.user_stories_public
+with (security_invoker = false) as
+select
+  s.id,
+  s.title,
+  s.author,
+  s.summary,
+  s.body,
+  s.genre,
+  s.tags,
+  s.created_at,
+  (select count(*)::int from public.votes v where v.target_type = 'story' and v.target_id = s.id and v.value = 1) as good_count,
+  (select count(*)::int from public.votes v where v.target_type = 'story' and v.target_id = s.id and v.value = 1 and v.updated_at >= now() - interval '24 hours') as good_count_24h,
+  (select count(*)::int from public.story_comments c where c.story_id = s.id) as comment_count
+from public.user_stories s;
+
 -- good_count はグッドの総数です。人気順に使います。
 -- good_count_24h は直近1日（24時間）のグッド数です。ピックアップに使います。
 -- すでにこのビューを作っている場合も、この定義を実行し直してください。
@@ -130,6 +166,7 @@ alter table public.ng_words enable row level security;
 alter table public.threads enable row level security;
 alter table public.replies enable row level security;
 alter table public.story_comments enable row level security;
+alter table public.user_stories enable row level security;
 alter table public.post_log enable row level security;
 alter table public.votes enable row level security;
 alter table public.vote_log enable row level security;
@@ -140,6 +177,7 @@ revoke all on table public.ng_words from anon, authenticated;
 revoke all on table public.threads from anon, authenticated;
 revoke all on table public.replies from anon, authenticated;
 revoke all on table public.story_comments from anon, authenticated;
+revoke all on table public.user_stories from anon, authenticated;
 revoke all on table public.post_log from anon, authenticated;
 revoke all on table public.votes from anon, authenticated;
 revoke all on table public.vote_log from anon, authenticated;
@@ -147,6 +185,7 @@ revoke all on table public.vote_log from anon, authenticated;
 grant select on public.threads_public to anon, authenticated;
 grant select on public.replies_public to anon, authenticated;
 grant select on public.story_comments_public to anon, authenticated;
+grant select on public.user_stories_public to anon, authenticated;
 grant select on public.vote_counts_public to anon, authenticated;
 
 -- よくある宣伝の語です。Table Editor の ng_words で増減できます。

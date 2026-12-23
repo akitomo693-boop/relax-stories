@@ -1,4 +1,5 @@
 ---
+import { tagOrder } from '../config';
 import { tagPath, withBase } from '../lib/paths';
 import { collectTags, getPublishedStories } from '../lib/stories';
 
@@ -7,7 +8,11 @@ interface Props {
 }
 
 const { active } = Astro.props;
-const tags = collectTags(await getPublishedStories());
+const collected = collectTags(await getPublishedStories());
+const tags = [
+  ...collected,
+  ...tagOrder.filter((tag) => !collected.some((item) => item.tag === tag)).map((tag) => ({ tag, count: 0 })),
+];
 ---
 
 <nav aria-label="タグで絞り込む">

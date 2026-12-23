@@ -382,6 +382,7 @@ export function mountGoods(): void {
   });
 
   document.addEventListener('yasuragi-filter', () => applyCatalog());
+  document.addEventListener('yasuragi-user-stories', () => announce());
   window.addEventListener('pageshow', () => announce());
   window.addEventListener('storage', (event) => {
     if (event.key === GOODS_KEY || event.key === VOTE_KEY) announce();

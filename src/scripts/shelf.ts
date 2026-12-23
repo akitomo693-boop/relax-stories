@@ -1,4 +1,5 @@
 import { paintGoods } from './goods';
+import { loadUserStories, userStoryLibraryItem } from './user-stories';
 
 const KEY = 'yasuragi-shelf';
 
@@ -99,7 +100,17 @@ function resumeEntry(shelf: Shelf): { id: string; ratio: number; at: number } | 
 async function loadLibrary(): Promise<LibraryItem[]> {
   const response = await fetch(libraryUrl);
   if (!response.ok) throw new Error('library');
-  return response.json() as Promise<LibraryItem[]>;
+  const items = (await response.json()) as LibraryItem[];
+  try {
+    const userStories = await loadUserStories();
+    const known = new Set(items.map((item) => item.id));
+    for (const story of userStories) {
+      if (!known.has(story.id)) items.push(userStoryLibraryItem(story));
+    }
+  } catch {
+    /* 投稿作品が読めなくても、収録作品のお気に入りは使えます。 */
+  }
+  return items;
 }
 
 function card(item: LibraryItem, mode: 'favorite' | 'seen'): HTMLLIElement {
@@ -243,7 +254,8 @@ function articleRatio(article: HTMLElement): number {
 
 function watchReading(article: HTMLElement): void {
   const id = article.dataset.readingId;
-  if (!id) return;
+  if (!id || article.dataset.watching === '1') return;
+  article.dataset.watching = '1';
   const bar = document.querySelector<HTMLElement>('[data-progress-bar]');
   const shelf = readShelf();
   const saved = shelf.progress[id];
@@ -279,6 +291,15 @@ function watchReading(article: HTMLElement): void {
 
 let started = false;
 
+export function resumeShelf(): void {
+  const shelf = readShelf();
+  paintCards(shelf);
+  void renderContinue(shelf);
+  void renderFavoritesPage(shelf);
+  const article = document.querySelector<HTMLElement>('[data-reading-id]');
+  if (article) watchReading(article);
+}
+
 export function mountShelf(): void {
   if (started) return;
   started = true;
@@ -286,6 +307,10 @@ export function mountShelf(): void {
   paintCards(shelf);
   void renderContinue(shelf);
   void renderFavoritesPage(shelf);
+  document.addEventListener('yasuragi-user-stories', () => {
+    libraryCache = null;
+    resumeShelf();
+  });
 
   document.addEventListener('click', (event) => {
     const target = event.target;

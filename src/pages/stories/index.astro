@@ -35,67 +35,55 @@ const marks = (story: Story) => ({
       </button>
     </div>
     <div id="catalog-popular" role="tabpanel" data-catalog-panel="popular" aria-labelledby="catalog-tab-popular">
-      {
-        stories.length === 0 ? (
-          <p class="rank-note">まだ作品がありません。</p>
-        ) : (
-          <>
-            <p class="rank-note" data-rank-empty hidden>この条件の作品はありません。</p>
-            <ul class="series-index" data-rank-list="popular">
-              {stories.map((story, index) => {
-                const mark = marks(story);
-                return (
-                  <li
-                    data-story-id={story.id}
-                    data-stamp={story.data.date.getTime()}
-                    data-good="0"
-                    data-good-day="0"
-                    data-genres={mark.genres}
-                    data-tags={mark.tags}
-                    data-minutes={mark.minutes}
-                    hidden={index >= 5}
-                  >
-                    <a href={storyPath(story.id)}>
-                      <span class="rank-title">{story.data.title}</span>
-                      <span class="rank-count" data-rank-count>👍 0</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )
-      }
+      <p class="rank-note" data-rank-empty hidden={stories.length > 0}>まだ作品がありません。</p>
+      <ul class="series-index" data-rank-list="popular">
+        {stories.map((story, index) => {
+          const mark = marks(story);
+          return (
+            <li
+              data-story-id={story.id}
+              data-stamp={story.data.date.getTime()}
+              data-good="0"
+              data-good-day="0"
+              data-genres={mark.genres}
+              data-tags={mark.tags}
+              data-minutes={mark.minutes}
+              hidden={index >= 5}
+            >
+              <a href={storyPath(story.id)}>
+                <span class="rank-title">{story.data.title}</span>
+                <span class="rank-count" data-rank-count>👍 0</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
     <div id="catalog-pickup" role="tabpanel" data-catalog-panel="pickup" aria-labelledby="catalog-tab-pickup" hidden>
       <p class="rank-note" data-pickup-note>直近1日のグッドはまだありません。新しい作品です。</p>
       <p class="rank-note" data-rank-empty hidden>この条件の作品はありません。</p>
-      {
-        stories.length > 0 && (
-          <ul class="series-index" data-rank-list="pickup">
-            {stories.map((story, index) => {
-              const mark = marks(story);
-              return (
-                <li
-                  data-story-id={story.id}
-                  data-stamp={story.data.date.getTime()}
-                  data-good="0"
-                  data-good-day="0"
-                  data-genres={mark.genres}
-                  data-tags={mark.tags}
-                  data-minutes={mark.minutes}
-                  hidden={index >= 3}
-                >
-                  <a href={storyPath(story.id)}>
-                    <span class="rank-title">{story.data.title}</span>
-                    <span class="rank-count" data-rank-count>新しい</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        )
-      }
+      <ul class="series-index" data-rank-list="pickup">
+        {stories.map((story, index) => {
+          const mark = marks(story);
+          return (
+            <li
+              data-story-id={story.id}
+              data-stamp={story.data.date.getTime()}
+              data-good="0"
+              data-good-day="0"
+              data-genres={mark.genres}
+              data-tags={mark.tags}
+              data-minutes={mark.minutes}
+              hidden={index >= 3}
+            >
+              <a href={storyPath(story.id)}>
+                <span class="rank-title">{story.data.title}</span>
+                <span class="rank-count" data-rank-count>新しい</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
     <div id="catalog-series" role="tabpanel" data-catalog-panel="series" aria-labelledby="catalog-tab-series" hidden>
       {
@@ -131,6 +119,6 @@ const marks = (story: Story) => ({
   </section>
   <section class="catalog-block" aria-labelledby="all-stories-heading">
     <h2 id="all-stories-heading">すべての作品</h2>
-    <StoryList stories={stories} filterable />
+    <StoryList stories={stories} filterable injectUserStories />
   </section>
 </BaseLayout>
