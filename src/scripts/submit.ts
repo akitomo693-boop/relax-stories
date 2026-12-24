@@ -41,10 +41,6 @@ function countChars(value: string): number {
   return [...value.normalize('NFKC').trim()].length;
 }
 
-function selectedTags(form: HTMLFormElement): string[] {
-  return [...form.querySelectorAll<HTMLInputElement>('input[name="tag"]:checked')].map((input) => input.value);
-}
-
 function paintMyPosts(): void {
   const nameField = document.querySelector<HTMLInputElement>('[data-pen-name]');
   const list = document.querySelector<HTMLElement>('[data-my-posts]');
@@ -193,7 +189,7 @@ export function mountSubmit(): void {
       author: authorName,
       title: String(data.get('title') ?? ''),
       genre: String(data.get('genre') ?? ''),
-      tags: selectedTags(form),
+      tags: [],
       summary: String(data.get('summary') ?? ''),
       body: String(data.get('body') ?? ''),
       turnstileToken: token,
