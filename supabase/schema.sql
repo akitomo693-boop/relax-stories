@@ -188,6 +188,28 @@ grant select on public.story_comments_public to anon, authenticated;
 grant select on public.user_stories_public to anon, authenticated;
 grant select on public.vote_counts_public to anon, authenticated;
 
+-- Edge Function（community-post）は service_role で表を読み書きします。
+-- 新しいプロジェクトでは、表を作っただけでは service_role に権限が付かないことがあります。
+-- 何度実行しても、同じ権限を付け直すだけです。anon / authenticated の制限はそのままです。
+grant usage on schema public to service_role;
+
+grant all on table public.ng_words to service_role;
+grant all on table public.threads to service_role;
+grant all on table public.replies to service_role;
+grant all on table public.story_comments to service_role;
+grant all on table public.user_stories to service_role;
+grant all on table public.post_log to service_role;
+grant all on table public.votes to service_role;
+grant all on table public.vote_log to service_role;
+
+grant usage, select on all sequences in schema public to service_role;
+
+grant select on public.threads_public to service_role;
+grant select on public.replies_public to service_role;
+grant select on public.story_comments_public to service_role;
+grant select on public.user_stories_public to service_role;
+grant select on public.vote_counts_public to service_role;
+
 -- よくある宣伝の語です。Table Editor の ng_words で増減できます。
 insert into public.ng_words (word) values
   ('オンラインカジノ'),
