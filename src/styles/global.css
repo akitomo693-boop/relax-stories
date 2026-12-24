@@ -1097,6 +1097,44 @@ html[data-face='gothic'] .dek {
   color: var(--ink);
 }
 
+.talk-number {
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.talk-number:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
+
+.talk-opener {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.02rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.talk-opener:hover {
+  text-decoration: none;
+}
+
+.talk-thread .talk-posts + .talk-posts .talk-post:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.talk-post[id] {
+  scroll-margin-top: 4.5rem;
+}
+
 .talk-body {
   margin: 0.35rem 0 0;
   line-height: 1.9;
