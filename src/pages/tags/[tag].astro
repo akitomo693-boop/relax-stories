@@ -3,11 +3,13 @@ import StoryList from '../../components/StoryList.astro';
 import TagFilter from '../../components/TagFilter.astro';
 import { siteConfig } from '../../config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tagOrder } from '../../config';
 import { collectTags, getPublishedStories } from '../../lib/stories';
 
 export async function getStaticPaths() {
   const stories = await getPublishedStories();
-  return collectTags(stories).map(({ tag }) => ({ params: { tag } }));
+  const tags = new Set<string>([...tagOrder, ...collectTags(stories).map((item) => item.tag)]);
+  return [...tags].map((tag) => ({ params: { tag } }));
 }
 
 const { tag } = Astro.params;
@@ -22,5 +24,5 @@ const description = `「${tag}」のタグが付いた、${siteConfig.name}の�
   <h1 class="page-title">{tag}</h1>
   <p class="page-intro">このタグが付いた作品です。</p>
   <TagFilter active={tag} />
-  <StoryList stories={stories} />
+  <StoryList stories={stories} injectUserStories injectTag={tag} />
 </BaseLayout>

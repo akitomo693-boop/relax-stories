@@ -4,7 +4,7 @@ import StoryList from '../components/StoryList.astro';
 import { siteConfig } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { coverSeed } from '../lib/cover';
-import { seriesPath, storiesQuery, tagPath, withBase } from '../lib/paths';
+import { seriesPath, storiesQuery, submitPath, tagPath, withBase } from '../lib/paths';
 import {
   collectTags,
   getPublishedStories,
@@ -23,6 +23,9 @@ const tags = collectTags(stories);
     <h1>{siteConfig.name}</h1>
     <p class="lead">{siteConfig.tagline}</p>
     <p class="note">{siteConfig.description}</p>
+    <p class="hero-cta">
+      <a class="hero-submit" href={submitPath()}>作品を投稿する</a>
+    </p>
   </section>
 
   <section class="continue" data-continue hidden>
@@ -50,7 +53,7 @@ const tags = collectTags(stories);
     </div>
     <p class="shelf-note" data-shelf-note hidden>直近1日（24時間）のグッドが多い順です。</p>
     <div id="shelf-stories" role="tabpanel" aria-labelledby="shelf-tab-new">
-      <StoryList stories={stories} />
+      <StoryList stories={stories} injectUserStories />
       <p class="shelf-more"><a href={withBase('/stories/')}>すべての作品</a></p>
     </div>
     <div id="shelf-series" role="tabpanel" aria-labelledby="shelf-tab-series" hidden>

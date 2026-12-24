@@ -1,0 +1,101 @@
+---
+import { genreOrder, siteConfig, tagOrder } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { communityConfig } from '../lib/community';
+import { USER_STORY_LIMITS } from '../lib/user-story';
+
+const config = communityConfig();
+const description = `${siteConfig.name}に、登録なしで作品を投稿できます。`;
+---
+
+<BaseLayout title="作品を投稿する" description={description}>
+  <div data-submit-page>
+    <h1 class="page-title">作品を投稿する</h1>
+    <p class="page-intro">
+      アカウントは要りません。ユーザー名（ペンネーム）と本文だけで公開できます。
+    </p>
+
+    {
+      config.ready ? (
+        <form class="story-form" data-story-form>
+          <label class="talk-label">
+            <span>ユーザー名（ペンネーム）</span>
+            <input
+              name="author"
+              maxlength={USER_STORY_LIMITS.author}
+              required
+              autocomplete="nickname"
+              placeholder="やすらぎ"
+            />
+          </label>
+          <label class="talk-label">
+            <span>タイトル</span>
+            <input name="title" maxlength={USER_STORY_LIMITS.title} required placeholder="作品のタイトル" />
+          </label>
+          <fieldset class="story-choice">
+            <legend>ジャンル</legend>
+            {genreOrder.map((genre, index) => (
+              <label>
+                <input type="radio" name="genre" value={genre} required={index === 0} />
+                {genre}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset class="story-choice">
+            <legend>雰囲気タグ（任意）</legend>
+            {tagOrder.map((tag) => (
+              <label>
+                <input type="checkbox" name="tag" value={tag} />
+                {tag}
+              </label>
+            ))}
+          </fieldset>
+          <label class="talk-label">
+            <span>あらすじ・ひとこと紹介（任意）</span>
+            <textarea name="summary" maxlength={USER_STORY_LIMITS.summary} rows="3" placeholder="一覧に出る短い紹介です。"></textarea>
+          </label>
+          <label class="talk-label">
+            <span>本文</span>
+            <textarea
+              name="body"
+              minlength={USER_STORY_LIMITS.bodyMin}
+              maxlength={USER_STORY_LIMITS.bodyMax}
+              required
+              rows="16"
+              placeholder="本文を書いてください。空行で段落が分かれます。"
+            ></textarea>
+          </label>
+          <p class="story-count" data-body-count>0 / {USER_STORY_LIMITS.bodyMax}字</p>
+          <div class="talk-captcha" data-story-captcha></div>
+          <p class="talk-status" data-story-status role="status"></p>
+          <button class="talk-submit" type="submit">投稿する</button>
+        </form>
+      ) : (
+        <p class="comments-pending">作品の投稿は、準備ができてから開きます。</p>
+      )
+    }
+
+    <section class="home-block my-posts" aria-labelledby="my-posts-heading">
+      <h2 id="my-posts-heading">自分の投稿</h2>
+      <p class="page-intro">
+        登録がないので、「自分の投稿」はこのブラウザと端末だけが覚えています。別のスマホや、データを消したあとは一覧に出ません。公開した作品そのものはサイトに残ります。
+      </p>
+      <div class="pen-edit">
+        <label class="talk-label">
+          <span>保存しているユーザー名</span>
+          <input data-pen-name maxlength={USER_STORY_LIMITS.author} autocomplete="nickname" />
+        </label>
+        <button type="button" class="talk-submit" data-pen-save>ユーザー名を保存</button>
+        <p class="talk-status" data-pen-status role="status"></p>
+      </div>
+      <p class="empty" data-my-posts-empty>このブラウザからの投稿はまだありません。</p>
+      <ul class="my-post-list" data-my-posts></ul>
+      <p class="talk-status" data-my-posts-status role="status"></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountSubmit } from '../scripts/submit';
+  mountSubmit();
+</script>

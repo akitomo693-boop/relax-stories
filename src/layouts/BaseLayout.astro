@@ -51,6 +51,7 @@ const cfBeaconToken = analytics.cloudflareBeaconToken;
   <body
     data-goods-url={community.ready ? community.supabaseUrl : undefined}
     data-goods-key={community.ready ? community.supabaseAnonKey : undefined}
+    data-turnstile-key={community.ready ? community.turnstileSiteKey : undefined}
   >
     <a class="skip" href="#main">本文へスキップ</a>
     <Header showGenres={showGenres} />
@@ -75,6 +76,8 @@ const cfBeaconToken = analytics.cloudflareBeaconToken;
       import { mountGoods } from '../scripts/goods';
       import { mountShelf } from '../scripts/shelf';
       import { mountTheme } from '../scripts/theme';
+      import { mountUserStories } from '../scripts/user-stories';
+      mountUserStories();
       mountGoods();
       mountShelf();
       mountTheme();

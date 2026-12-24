@@ -1,4 +1,5 @@
 ---
+import { genreOrder } from '../config';
 import { collectLinkGenres, getLinks } from '../lib/links';
 import { genrePath, linkGenrePath, linksPath, withBase } from '../lib/paths';
 import { collectGenres, getPublishedStories } from '../lib/stories';
@@ -12,7 +13,16 @@ const stories = await getPublishedStories();
 const externalLinks = getLinks();
 const current = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const onLinkPages = current.startsWith(withBase('/links/'));
-const genres = onLinkPages ? collectLinkGenres(externalLinks) : collectGenres(stories);
+const collected = onLinkPages ? collectLinkGenres(externalLinks) : collectGenres(stories);
+const genres = onLinkPages
+  ? collected
+  : [
+      ...collected,
+      ...genreOrder.filter((genre) => !collected.some((item) => item.genre === genre)).map((genre) => ({
+        genre,
+        count: 0,
+      })),
+    ];
 const allHref = onLinkPages ? linksPath() : withBase('/stories/');
 
 const links = [

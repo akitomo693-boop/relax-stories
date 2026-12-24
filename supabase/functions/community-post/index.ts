@@ -1,4 +1,13 @@
-import { LIMITS, blockedByWords, parsePost, parseVote } from './validate.ts';
+import {
+  LIMITS,
+  STORY_LIMITS,
+  blockedByWords,
+  isUserStoryId,
+  parsePost,
+  parseUserStory,
+  parseUserStoryDelete,
+  parseVote,
+} from './validate.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -83,12 +92,152 @@ async function voteCounts(
 }
 
 async function targetExists(targetType: string, targetId: string): Promise<boolean> {
-  if (targetType === 'story') return true;
+  if (targetType === 'story') {
+    if (!isUserStoryId(targetId)) return true;
+    const response = await rest(`user_stories?id=eq.${encodeURIComponent(targetId)}&select=id&limit=1`);
+    if (!response.ok) throw new Error('target lookup failed');
+    const rows = await response.json();
+    return Array.isArray(rows) && rows.length > 0;
+  }
   const table = targetType === 'thread' ? 'threads' : targetType === 'reply' ? 'replies' : 'story_comments';
   const response = await rest(`${table}?id=eq.${targetId}&select=id&limit=1`);
   if (!response.ok) throw new Error('target lookup failed');
   const rows = await response.json();
   return Array.isArray(rows) && rows.length > 0;
+}
+
+function hashesMatch(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return diff === 0;
+}
+
+function randomToken(): string {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function handleUserStoryDelete(payload: Record<string, unknown>): Promise<Response> {
+  const parsed = parseUserStoryDelete(payload);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
+  const salt = Deno.env.get('IP_HASH_SALT');
+  if (!salt) return json({ ok: false, error: 'サーバーの設定がまだ終わっていません。' }, 500);
+
+  const lookup = await rest(
+    `user_stories?id=eq.${encodeURIComponent(parsed.value.storyId)}&select=id,delete_token_hash&limit=1`,
+  );
+  if (!lookup.ok) throw new Error('story lookup failed');
+  const rows = await lookup.json();
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (!row || typeof row.delete_token_hash !== 'string') {
+    return json({ ok: false, error: '作品が見つかりません。' }, 404);
+  }
+  const tokenHash = await sha256(`${salt}:delete:${parsed.value.deleteToken}`);
+  if (!hashesMatch(tokenHash, row.delete_token_hash)) {
+    return json({ ok: false, error: 'このブラウザからは削除できません。' }, 403);
+  }
+
+  const storyId = encodeURIComponent(parsed.value.storyId);
+  const commentsResponse = await rest(`story_comments?story_id=eq.${storyId}&select=id&limit=200`);
+  if (commentsResponse.ok) {
+    const comments = await commentsResponse.json();
+    const commentIds = Array.isArray(comments)
+      ? comments.map((row: { id?: string }) => row.id).filter((id: string | undefined): id is string => Boolean(id))
+      : [];
+    if (commentIds.length > 0) {
+      await rest(`votes?target_type=eq.story_comment&target_id=in.(${commentIds.join(',')})`, {
+        method: 'DELETE',
+        headers: { Prefer: 'return=minimal' },
+      });
+    }
+  }
+  await rest(`story_comments?story_id=eq.${storyId}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+  await rest(`votes?target_type=eq.story&target_id=eq.${storyId}`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=minimal' },
+  });
+  const removed = await rest(`user_stories?id=eq.${storyId}`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=minimal' },
+  });
+  if (!removed.ok) throw new Error('story delete failed');
+  return json({ ok: true, id: parsed.value.storyId });
+}
+
+async function handleUserStory(req: Request, payload: Record<string, unknown>): Promise<Response> {
+  const salt = Deno.env.get('IP_HASH_SALT');
+  if (!salt || !Deno.env.get('TURNSTILE_SECRET_KEY')) {
+    return json({ ok: false, error: 'サーバーの設定がまだ終わっていません。' }, 500);
+  }
+  const parsed = parseUserStory(payload);
+  if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
+
+  const token = typeof payload.turnstileToken === 'string' ? payload.turnstileToken : '';
+  const ip = clientIp(req);
+  if (!(await verifyTurnstile(token, ip))) {
+    return json({ ok: false, error: '確認ができませんでした。もう一度お試しください。' }, 403);
+  }
+
+  const wordsResponse = await rest('ng_words?select=word');
+  if (!wordsResponse.ok) throw new Error('ng lookup failed');
+  const words = ((await wordsResponse.json()) as { word: string }[]).map((row) => row.word);
+  const story = parsed.value;
+  const blocked = blockedByWords([story.author, story.title, story.summary, story.body], words);
+  if (blocked) return json({ ok: false, error: '使えない言葉が含まれています。' }, 400);
+
+  const ipHash = await sha256(`${salt}:${ip}`);
+  const now = Date.now();
+  const recent = await countSince('post_log', ipHash, new Date(now - STORY_LIMITS.minIntervalMs).toISOString());
+  if (recent > 0) {
+    return json({ ok: false, error: '送信が続いています。少し待ってからもう一度どうぞ。' }, 429);
+  }
+  const dailyStories = await rest(
+    `user_stories?ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(new Date(now - 86_400_000).toISOString())}&select=id&limit=20`,
+  );
+  if (!dailyStories.ok) throw new Error('story rate lookup failed');
+  const dailyRows = await dailyStories.json();
+  if (Array.isArray(dailyRows) && dailyRows.length >= STORY_LIMITS.maxPerDay) {
+    return json({ ok: false, error: '今日はこれ以上投稿できません。明日またどうぞ。' }, 429);
+  }
+
+  const logged = await rest('post_log', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ ip_hash: ipHash }),
+  });
+  if (!logged.ok) throw new Error('log insert failed');
+
+  const id = `u-${crypto.randomUUID()}`;
+  const deleteToken = randomToken();
+  const deleteTokenHash = await sha256(`${salt}:delete:${deleteToken}`);
+  const created = await rest('user_stories', {
+    method: 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({
+      id,
+      title: story.title,
+      author: story.author,
+      summary: story.summary,
+      body: story.body,
+      genre: story.genre,
+      tags: story.tags,
+      ip_hash: ipHash,
+      delete_token_hash: deleteTokenHash,
+    }),
+  });
+  if (!created.ok) throw new Error('story insert failed');
+  const rows = await created.json();
+  const row = Array.isArray(rows) ? rows[0] : null;
+  return json({
+    ok: true,
+    id: row?.id ?? id,
+    title: row?.title ?? story.title,
+    author: row?.author ?? story.author,
+    created_at: row?.created_at ?? new Date().toISOString(),
+    delete_token: deleteToken,
+  });
 }
 
 async function handleVote(req: Request, payload: Record<string, unknown>): Promise<Response> {
@@ -185,6 +334,8 @@ Deno.serve(async (req) => {
 
     const payload = await req.json() as Record<string, unknown>;
     if (payload.kind === 'vote') return await handleVote(req, payload);
+    if (payload.kind === 'user_story_delete') return await handleUserStoryDelete(payload);
+    if (payload.kind === 'user_story') return await handleUserStory(req, payload);
     const parsed = parsePost(payload);
     if (!parsed.ok) return json({ ok: false, error: parsed.error }, 400);
 

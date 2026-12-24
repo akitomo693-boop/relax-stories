@@ -8,17 +8,30 @@ import { isFresh, storyGenres, type Story } from '../lib/stories';
 interface Props {
   stories: Story[];
   filterable?: boolean;
+  injectUserStories?: boolean;
+  injectGenre?: string;
+  injectTag?: string;
 }
 
-const { stories, filterable = false } = Astro.props;
+const { stories, filterable = false, injectUserStories = false, injectGenre, injectTag } = Astro.props;
+const showList = stories.length > 0 || injectUserStories;
 ---
 
 {
-  stories.length === 0 ? (
+  !showList ? (
     <p class="empty">まだ作品がありません。</p>
   ) : (
     <div class="story-catalog">
-    <ul class="story-list" data-filter-list={filterable ? true : undefined}>
+    {stories.length === 0 && injectUserStories && (
+      <p class="empty" data-user-stories-empty>まだ作品がありません。</p>
+    )}
+    <ul
+      class="story-list"
+      data-filter-list={filterable ? true : undefined}
+      data-user-stories={injectUserStories ? (filterable ? 'filter' : 'true') : undefined}
+      data-inject-genre={injectGenre}
+      data-inject-tag={injectTag}
+    >
       {stories.map((story) => {
         const minutes = readingMinutes(story.body ?? '', story.data.readingTime);
         const genres = storyGenres(story);
