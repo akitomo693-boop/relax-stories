@@ -337,29 +337,96 @@ function mountForm(
   });
 }
 
+function postHref(hash: string) {
+  const next = new URL(window.location.href);
+  next.hash = hash;
+  return `${next.pathname}${next.search}${next.hash}`;
+}
+
+function postAnchor(hash: string, className: string, text: string, label?: string) {
+  const link = el('a', className, text);
+  link.href = postHref(hash);
+  if (label) link.setAttribute('aria-label', label);
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    const next = new URL(window.location.href);
+    next.hash = hash;
+    history.replaceState({}, '', next);
+    document.getElementById(hash)?.scrollIntoView({ block: 'start' });
+  });
+  return link;
+}
+
+function fillPost(
+  config: { url: string; key: string },
+  item: HTMLElement,
+  row: MessageRow,
+  mark: { opener: true } | { number: number; reply?: boolean },
+) {
+  const meta = el('p', 'talk-meta');
+  if ('opener' in mark) {
+    item.id = 'op';
+    item.setAttribute('aria-label', 'スレ主の書き込み');
+    meta.append(postAnchor('op', 'talk-opener', 'スレ主'));
+  } else {
+    const number = mark.number;
+    item.id = String(number);
+    if (item instanceof HTMLLIElement) item.value = number;
+    const spoken = mark.reply ? `返信 ${number}` : `感想 ${number}`;
+    meta.append(postAnchor(String(number), 'talk-number', String(number), spoken));
+  }
+  meta.append(
+    el('span', 'talk-name', row.nickname),
+    el('time', undefined, formatWhen(row.created_at)),
+  );
+  const body = el('p', 'talk-body');
+  addText(body, row.body);
+  item.append(meta, body);
+  if (row.voteType) {
+    item.append(ratingBar(config, row.voteType, row.id, row.good_count ?? 0, row.bad_count ?? 0));
+  }
+  return item;
+}
+
 function messageList(
   config: { url: string; key: string },
   rows: MessageRow[],
   startAt = 1,
 ) {
   const list = el('ol', 'talk-posts');
+  if (startAt !== 1) list.start = startAt;
   rows.forEach((row, index) => {
     const item = el('li', 'talk-post');
-    const meta = el('p', 'talk-meta');
-    meta.append(
-      el('span', 'talk-number', String(startAt + index)),
-      el('span', 'talk-name', row.nickname),
-      el('time', undefined, formatWhen(row.created_at)),
-    );
-    const body = el('p', 'talk-body');
-    addText(body, row.body);
-    item.append(meta, body);
-    if (row.voteType) {
-      item.append(ratingBar(config, row.voteType, row.id, row.good_count ?? 0, row.bad_count ?? 0));
-    }
-    list.append(item);
+    list.append(fillPost(config, item, row, { number: startAt + index }));
   });
   return list;
+}
+
+function threadPosts(
+  config: { url: string; key: string },
+  opener: MessageRow,
+  replies: MessageRow[],
+) {
+  const wrap = el('div', 'talk-thread');
+  const head = el('div', 'talk-posts');
+  head.append(fillPost(config, el('article', 'talk-post'), opener, { opener: true }));
+  wrap.append(head);
+  if (replies.length > 0) {
+    const list = el('ol', 'talk-posts');
+    list.setAttribute('aria-label', '返信');
+    replies.forEach((row, index) => {
+      const item = el('li', 'talk-post');
+      list.append(fillPost(config, item, row, { number: index + 1, reply: true }));
+    });
+    wrap.append(list);
+  }
+  return wrap;
+}
+
+function scrollToPostHash() {
+  const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  if (!hash) return;
+  document.getElementById(hash)?.scrollIntoView({ block: 'start' });
 }
 
 function mountBoard(root: CommunityRoot) {
@@ -495,7 +562,8 @@ function mountBoard(root: CommunityRoot) {
       status.remove();
       root.append(el('h1', 'page-title', thread.title));
       root.append(
-        messageList(config, [
+        threadPosts(
+          config,
           {
             id: thread.id,
             nickname: thread.nickname,
@@ -505,9 +573,10 @@ function mountBoard(root: CommunityRoot) {
             good_count: thread.good_count,
             bad_count: thread.bad_count,
           },
-          ...replies.map((reply) => ({ ...reply, voteType: 'reply' as const })),
-        ]),
+          replies.map((reply) => ({ ...reply, voteType: 'reply' as const })),
+        ),
       );
+      scrollToPostHash();
       root.append(el('h2', 'talk-reply-heading', '返信する'));
       mountForm(root, config, {
         submitLabel: '返信する',
