@@ -311,7 +311,7 @@ export const community = {
 
 作品一覧の「グッドの多い順」は、グッドの総数です。バッドは引きません。掲示板の「評価順」は、グッドの数からバッドの数を引いた大きい順です。
 
-すでに `supabase/schema.sql` を実行したプロジェクトは、SQL Editor でファイルをもう一度実行してください。`vote_counts_public` に `good_count_24h`（直近1日・24時間のグッド）が足されます。作品投稿用の `user_stories` も、このときに作られます。実行のし直しは、入っている投稿を消しません。
+すでに `supabase/schema.sql` を実行したプロジェクトは、SQL Editor でファイルをもう一度実行してください。`vote_counts_public` に `good_count_24h`（直近1日・24時間のグッド）が足されます。作品投稿用の `user_stories` も、このときに作られます。Edge Function が使う `service_role` の権限も、このファイルで付けます。実行のし直しは、入っている投稿を消しません。投稿や投票が失敗して、Edge Function のログに `permission denied` と出るときは、SQL を再実行したあと `community-post` を置き直してください。
 
 ## 読者の作品投稿を有効にする
 

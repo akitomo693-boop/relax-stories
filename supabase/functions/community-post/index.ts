@@ -37,11 +37,48 @@ async function sha256(value: string): Promise<string> {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+const REST_LOG_BODY_LIMIT = 2000;
+
+function restResource(path: string): string {
+  return path.split('?')[0] ?? path;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+async function logRestFailure(path: string, method: string, response: Response): Promise<void> {
+  let body = '';
+  try {
+    body = await response.clone().text();
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: 'community_post_rest_body_read_failed',
+      method,
+      resource: restResource(path),
+      status: response.status,
+      message: errorMessage(error),
+    }));
+    return;
+  }
+  if (body.length > REST_LOG_BODY_LIMIT) {
+    body = `${body.slice(0, REST_LOG_BODY_LIMIT)}…`;
+  }
+  console.error(JSON.stringify({
+    event: 'community_post_rest_failed',
+    method,
+    resource: restResource(path),
+    status: response.status,
+    body,
+  }));
+}
+
 async function rest(path: string, init: RequestInit = {}): Promise<Response> {
   const base = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!base || !key) throw new Error('missing supabase env');
-  return fetch(`${base}/rest/v1/${path}`, {
+  const method = (init.method ?? 'GET').toUpperCase();
+  const response = await fetch(`${base}/rest/v1/${path}`, {
     ...init,
     headers: {
       apikey: key,
@@ -50,6 +87,8 @@ async function rest(path: string, init: RequestInit = {}): Promise<Response> {
       ...(init.headers ?? {}),
     },
   });
+  if (!response.ok) await logRestFailure(path, method, response);
+  return response;
 }
 
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
@@ -423,7 +462,12 @@ Deno.serve(async (req) => {
     if (!created.ok) throw new Error('comment insert failed');
     const rows = await created.json();
     return json({ ok: true, id: rows[0]?.id });
-  } catch {
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: 'community_post_unhandled_error',
+      name: error instanceof Error ? error.name : typeof error,
+      message: errorMessage(error),
+    }));
     return json({ ok: false, error: '送信できませんでした。時間をおいてもう一度どうぞ。' }, 500);
   }
 });
