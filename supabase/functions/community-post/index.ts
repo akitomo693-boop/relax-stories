@@ -106,7 +106,7 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 
 async function countSince(table: string, ipHash: string, since: string): Promise<number> {
   const response = await rest(
-    `${table}?ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(since)}&select=id&limit=80`,
+    `${table}?ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(since)}&select=id&limit=120`,
   );
   if (!response.ok) throw new Error('rate lookup failed');
   const rows = await response.json();
