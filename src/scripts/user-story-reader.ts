@@ -109,7 +109,8 @@ export function mountUserStoryReader(): void {
       const tags = document.querySelector<HTMLElement>('[data-story-tags]');
       if (tags) {
         tags.replaceChildren();
-        for (const tag of story.tags) {
+        const labels = story.tags.filter((tag) => tag.trim() !== '');
+        for (const tag of labels) {
           const item = document.createElement('li');
           const link = document.createElement('a');
           link.href = tagPath(tag);
@@ -117,7 +118,7 @@ export function mountUserStoryReader(): void {
           item.append(link);
           tags.append(item);
         }
-        tags.hidden = story.tags.length === 0;
+        tags.hidden = labels.length === 0;
       }
 
       const body = document.querySelector<HTMLElement>('[data-story-body]');

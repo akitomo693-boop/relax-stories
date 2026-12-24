@@ -1,5 +1,5 @@
 ---
-import { genreOrder, siteConfig, tagOrder } from '../config';
+import { genreOrder, siteConfig } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { communityConfig } from '../lib/community';
 import { USER_STORY_LIMITS } from '../lib/user-story';
@@ -38,15 +38,6 @@ const description = `${siteConfig.name}に、登録なしで作品を投稿で�
               <label>
                 <input type="radio" name="genre" value={genre} required={index === 0} />
                 {genre}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset class="story-choice">
-            <legend>雰囲気タグ（任意）</legend>
-            {tagOrder.map((tag) => (
-              <label>
-                <input type="checkbox" name="tag" value={tag} />
-                {tag}
               </label>
             ))}
           </fieldset>
