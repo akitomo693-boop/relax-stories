@@ -1,0 +1,27 @@
+# 無料プランの Supabase は、1週間ほど使われないと一時停止します。
+# 公開ビューへ軽い読み取りを送り、掲示板・感想・グッド・作品投稿が止まらないようにします。
+# URL と anon キーは src/config.ts と同じ公開値です。秘密のキーは使いません。
+name: Supabase keepalive
+
+on:
+  schedule:
+    # 3日ごと（UTC 0:00）。7日の停止より短い間隔です。
+    - cron: '0 0 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one public story id
+        env:
+          SUPABASE_URL: https://nzioapiclxeomzntqprf.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56aW9hcGljbHhlb216bnRxcHJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzUzMjcsImV4cCI6MjExMzExMTMyN30.jHtO3PWW1k92F5CTNCCogPs1JtA5-n_W8Eh_S_RO1KY
+        run: |
+          curl --fail --retry 3 --retry-delay 10 --max-time 30 \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            "${SUPABASE_URL}/rest/v1/user_stories_public?select=id&limit=1"
